@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ngan Huong Nguyen — Computer Science &amp; Software Engineering</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#1E1D1B',
+            'light-on-primary': '#F8F6F2',
+            'light-primary-container': '#1E1D1B',
+            'light-on-primary-container': '#F8F6F2',
+            'light-secondary': '#4A4640',
+            'light-on-secondary': '#F8F6F2',
+            'light-surface': '#F3EFEA',
+            'light-surface-container-lowest': '#F8F6F2',
+            'light-surface-container-low': '#EAE6E0',
+            'light-surface-container': '#D6D1CA',
+            'light-on-surface': '#1E1D1B',
+            'light-on-surface-variant': '#55524E',
+            'light-outline': '#8A847C',
+            'light-outline-variant': '#C4BEB5',
+          },
+          fontFamily: {
+            'display': ['"Poiret One"', 'sans-serif'],
+            'headline': ['"Poiret One"', 'sans-serif'],
+            'title': ['"DM Sans"', 'sans-serif'],
+            'body': ['"DM Sans"', 'sans-serif'],
+            'label': ['"DM Sans"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-xl-mobile': ['34px', { lineHeight: '38px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.03em', fontWeight: '400' }],
+            'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'headline-lg': ['32px', { lineHeight: '36px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'headline-lg-mobile': ['26px', { lineHeight: '30px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'headline-sm': ['18px', { lineHeight: '22px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+            'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          borderRadius: {
+            'none': '0px',
+            'sm': '4px',
+            'DEFAULT': '6px',
+            'full': '9999px',
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Poiret+One&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+  
+    /* Keep sticky navigation visible without obscuring anchored sections. */
+    :root { --portfolio-nav-height: 55px; }
+    html { scroll-padding-top: var(--portfolio-nav-height); }
+    @media (min-width: 1024px) {
+      section[aria-labelledby="hero-heading"], #about {
+        min-height: calc(100vh - var(--portfolio-nav-height));
+        min-height: calc(100dvh - var(--portfolio-nav-height));
+      }
+      /* Let the photo fill its grid cell without setting the row's height. */
+      #about > div:last-child { position: relative; min-height: 0; }
+      #about > div:last-child > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+    section[aria-labelledby="hero-heading"] {
+      background-image:
+        linear-gradient(
+          rgba(0, 0, 0, 0.65),
+          rgba(0, 0, 0, 0.65)
+        ),
+        url("./assets/landing_page.jpg");
+
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Chữ trên landing page */
+    #hero-heading,
+    section[aria-labelledby="hero-heading"] p,
+    section[aria-labelledby="hero-heading"] .text-light-secondary {
+      color: #F8F6F2 !important;
+    }
+
+    #hero-heading {
+      font-weight: 700 !important;
+    }
+
+    /* View selected work */
+    section[aria-labelledby="hero-heading"] a[href="#projects"] {
+      background-color: #F8F6F2 !important;
+      color: #1E1D1B !important;
+      border-color: #F8F6F2 !important;
+    }
+
+    /* Career timeline */
+    section[aria-labelledby="hero-heading"] a[href="#experience"] {
+      background-color: transparent !important;
+      color: #F8F6F2 !important;
+      border-color: #F8F6F2 !important;
+    }
+
+    /* Get in touch */
+    section[aria-labelledby="hero-heading"] a[href="#contact"] {
+      color: #F8F6F2 !important;
+    }
+
+    /* Đường kẻ ngang */
+    section[aria-labelledby="hero-heading"] .border-t {
+      border-color: rgba(255, 255, 255, 0.25) !important;
+    }
+</style>
+</head>
+<body class="bg-light-surface text-light-on-surface min-h-screen antialiased">
+  <div class="min-h-screen w-full">
+    <div class="w-full flex flex-col">
+
+      <!-- Top Navigation Bar -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-md sticky top-0 z-30 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="#top" class="font-headline text-headline-sm text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="headline-sm"> <strong>Ngan Huong Nguyen</strong></span>
+          </a>
+          <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs">
+            <a href="#about" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+              <span data-design-text-token="label-md">About</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="#experience" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+              <span data-design-text-token="label-md">Experience</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="#projects" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+              <span data-design-text-token="label-md">Projects</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="#skills" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+              <span data-design-text-token="label-md">Skills</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="#contact" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+              <span data-design-text-token="label-md">Contact</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="top" class="flex flex-col gap-gutter-lg">
+
+        <!-- 1. LANDING SECTION (Typographic Editorial Hero, No Image) -->
+        <section aria-labelledby="hero-heading" class="bg-light-surface-container-lowest shadow-sm border border-light-outline-variant flex items-center justify-center px-gutter-lg py-16 md:py-24">
+          <!-- Centered Editorial Statement & Links -->
+          <div class="w-full max-w-5xl mx-auto flex flex-col items-center justify-center gap-gutter-xl">
+            <div class="flex flex-col items-center text-center gap-gutter-md w-full">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Minerva University · Class of 2029 · Math &amp; Computer Science</span>
+                <h1 id="hero-heading" data-design-text-token="display-xl" class="font-display text-display-xl-mobile md:text-display-xl uppercase text-light-on-surface text-balance">Ngan Huong Nguyen</h1>
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Adaptive student, hands-on builder, and aspiring software engineer</p>
+              </div>
+            <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-lg border-t border-light-outline-variant w-full max-w-2xl">
+              <a href="#projects" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-2.5 bg-light-primary-container text-light-on-primary-container border border-light-primary-container rounded-full font-label text-label-lg hover:opacity-90 transition-opacity">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">View selected work</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+              </a>
+
+              <a href="#experience" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-2.5 bg-light-surface-container-lowest text-light-on-surface border border-light-primary-container rounded-full font-label text-label-lg hover:bg-light-surface-container transition-colors">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Career timeline</span>
+              </a>
+
+              <a href="#contact" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-on-surface underline underline-offset-4 hover:text-light-secondary transition-colors">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Get in touch</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ABOUT SECTION (Greige Card + Photo Split) -->
+        <section id="about" aria-labelledby="about-heading" class="bg-light-surface-container shadow-sm border border-light-outline-variant grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-7 p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+                <h2 id="about-heading" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-surface">
+                  ABOUT ME
+                </h2>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose text-pretty">Hi, I'm Huong. I am interested in algorithms, system engineering and machine learning. I am currently seeking an internship for Summer 2027.</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose text-pretty">I enjoy exploring how systems work, optimizing workflows, and designing tests to make sure implementations behave as intended. I use AI to navigate unfamiliar codebases and implement ideas faster, but I make sure I understand the systems and carefully verify AI-generated outputs.</p>
+            </div>
+            <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Minerva University · Class of 2029</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Math &amp; Computer Science</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-light-outline-variant">
+            <img src="./assets/portrait.jpg" alt="Huong at the Golden Gate Bridge" class="w-full h-72 lg:h-full object-cover">
+          </div>
+        </section>
+
+        <!-- 3. EXPERIENCE SECTION (Alabaster Card, Frameless Vertical Timeline) -->
+        <section id="experience" aria-labelledby="experience-heading" class="bg-light-surface-container-lowest shadow-sm border border-light-outline-variant p-gutter-lg md:p-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md mb-gutter-xl">
+            <div>
+              <h2 id="experience-heading" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-surface">
+                EXPERIENCE
+              </h2>
+            </div>
+          </div>
+
+          <!-- Frameless Vertical Timeline Container -->
+          <div class="relative pl-gutter-lg md:pl-gutter-xl border-l border-light-primary-container flex flex-col gap-gutter-xl">
+
+            <!-- Role 0 -->
+            <article class="relative pb-gutter-lg border-b border-light-outline-variant">
+              <span class="absolute -left-[31px] md:-left-[39px] top-2 w-3.5 h-3.5 rounded-full bg-light-primary-container border-2 border-light-surface-container-lowest" aria-hidden="true"></span>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-xs mb-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">
+                    Incoming Data &amp; Software Engineering
+                  </h3>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-light-secondary"> Oisix &amp; Purple Carrot</p>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary tabular-nums"> Jan 2027 · Incoming </span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose text-pretty mb-gutter-md"> I will collaborate with Oisix and Purple Carrot on real-world business challenges, applying data engineering and analytics to develop tools that improve operational efficiency and support data-driven decision-making.</p>
+            </article>
+
+            <!-- Role 1 -->
+            <article class="relative pb-gutter-lg border-b border-light-outline-variant">
+              <span class="absolute -left-[31px] md:-left-[39px] top-2 w-3.5 h-3.5 rounded-full bg-light-primary-container border-2 border-light-surface-container-lowest" aria-hidden="true"></span>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-xs mb-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Teaching Assistant</h3>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-light-secondary">Minerva University</p>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary tabular-nums">Sep 2026 — Present</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose text-pretty mb-gutter-md">I am a Teaching Assistant for Formal Analyses, a foundational course introducing first-year students to mathematical reasoning, probability, statistics, and machine learning. I support students in algorithms, calculus, probability, and statistics by reviewing their work, answering questions, and providing feedback on their mathematical reasoning and problem-solving approaches.</p>
+            </article>
+
+            <!-- Role 2 -->
+            <article class="relative pb-gutter-lg border-b border-light-outline-variant">
+              <span class="absolute -left-[31px] md:-left-[39px] top-2 w-3.5 h-3.5 rounded-full bg-light-primary-container border-2 border-light-surface-container-lowest" aria-hidden="true"></span>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-xs mb-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Software &amp; AI Engineering Intern</h3>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-light-secondary">The Salt Collections</p>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary tabular-nums">June 2026 — Aug 2026</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose text-pretty mb-gutter-md"> I worked as an automation consultant and engineer at The Salt Collections, a hospitality company managing over 40 properties. I consolidated operational information scattered across spreadsheets, online travel agencies, and the company's website into a centralized database with an internal management dashboard. Using this infrastructure, I designed and deployed an AI customer-service agent that automated responses to 80% of eligible guest inquiries.</p>
+              <a href="./projects/salt-collections.html" class="inline-flex items-center gap-gutter-sm px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Project Details</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </article>
+
+            <!-- Role 3 -->
+            <article class="relative pb-gutter-lg border-b border-light-outline-variant">
+              <span class="absolute -left-[31px] md:-left-[39px] top-2 w-3.5 h-3.5 rounded-full bg-light-primary-container border-2 border-light-surface-container-lowest" aria-hidden="true"></span>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-xs mb-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Technical Student Consultant</h3>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-light-secondary">YouthSF</p>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary tabular-nums">Sep 2025 — May 2026</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose text-pretty mb-gutter-md">I worked as a student consultant for YouthSF, a nonprofit organization providing interactive science education to underserved students through two physical labs in San Francisco. I helped develop an online learning platform with an LLM-powered progressive hint system to extend its educational reach beyond physical classrooms. I also conducted user research and volunteered at St. John School, observing how children learn, assisting them with STEM activities, and incorporating these insights into the platform’s design.</p>
+            </article>
+
+            <!-- Role 4 -->
+            <article class="relative">
+              <span class="absolute -left-[31px] md:-left-[39px] top-2 w-3.5 h-3.5 rounded-full bg-light-primary-container border-2 border-light-surface-container-lowest" aria-hidden="true"></span>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-xs mb-gutter-sm">
+                <div>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Mathematical Research Assistant</h3>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-light-secondary">Minerva University</p>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary tabular-nums">Sep 2025 — Apr 2026</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose text-pretty mb-gutter-md">I studied a mathematical modeling paper in fluid mechanics and reproduced its numerical procedure in Python, comparing results with the paper’s reference implementation.</p>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- 4. SELECTED PROJECTS SECTION (Links to Separate Project Pages) -->
+        <section id="projects" aria-labelledby="projects-heading" class="bg-light-surface-container shadow-sm border border-light-outline-variant p-gutter-lg md:p-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md mb-gutter-xl">
+            <div>
+              <h2 id="projects-heading" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-surface">
+                SELECTED PROJECTS
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+
+            <!-- Project 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="./assets/salt.png" alt="Hospitality data management dashboard" class="w-full h-48 object-cover border border-light-outline-variant">
+                <header class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">React · FastAPI · Supabase · PostgreSQL · RAG</span>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Hospitality Data &amp; AI Infrastructure</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Centralized scattered operational knowledge across 41 properties and built an AI customer-service agent that automated 80% of eligible guest inquiries. Designed the system so staff can onboard new properties without modifying the agent’s core logic.</p>
+              </div>
+              <div class="border-t border-light-outline-variant pt-gutter-sm">
+                <a href="./projects/salt-collections.html" class="inline-flex items-center justify-between w-full px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md" aria-live="polite">View case study</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Project 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="./assets/pokemon.png" alt="Pokemon Card Background" class="w-full h-48 object-cover border border-light-outline-variant">
+                <header class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Python · Qwen · Tavily · Playwright · Daytona</span>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">PokéScout — Reliable Agentic Marketplace System</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Designed a marketplace agent that identifies collectible cards, researches listings, and generates budget-constrained purchase plans. Separated AI reasoning from deterministic decision-making and implemented safeguards for reliable, recoverable execution in a controlled environment.</p>
+              </div>
+              <div class="border-t border-light-outline-variant pt-gutter-sm">
+                <a href="./projects/pokescout.html" class="inline-flex items-center justify-between w-full px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md" aria-live="polite">View case study</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Project 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="./assets/hospital.png" alt="AI Navigation SDK" class="w-full h-48 object-cover border border-light-outline-variant">
+                <header class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Python · FastAPI · TypeScript · Dijkstra</span>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">AI Navigation SDK</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Built a voice-first hospital navigation system that converts medical forms into personalized visit checklists and indoor routes prioritizing elevators when needed. Combined OCR, conversational assistance, shared session state, and graph algorithms. Runner-up at the Vietnamese National Student HackAIthon 2026.</p>
+              </div>
+              <div class="border-t border-light-outline-variant pt-gutter-sm">
+                <a href="./projects/navigation-sdk.html" class="inline-flex items-center justify-between w-full px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md" aria-live="polite">View case study</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Project 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="./assets/llama.png" alt="Sparse Adapter" class="w-full h-48 object-cover border border-light-outline-variant">
+                <header class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">C++ · Python · GGML/GGUF · Numerical validation</span>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Sparse Adapter Model Support for llama.cpp</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Extended llama.cpp to run a sparse-adapter Mixture-of-Experts model, implementing model conversion, tensor loading, and computation graph execution. Validated inference correctness against Hugging Face reference outputs and submitted the implementation for upstream review.</p>
+              </div>
+              <div class="border-t border-light-outline-variant pt-gutter-sm">
+                <a href="https://github.com/nganhuongg/ai301-github-contribution" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-between w-full px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">View implementation notes</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Project 5 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="./assets/finance.png" alt="Finance Agent" class="w-full h-48 object-cover border border-light-outline-variant">
+                <header class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Python · DSL design · Inference · Evaluation</span>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Auditable Financial Reasoning Agent</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Built a financial reasoning agent that converts complex questions into executable, inspectable mathematical programs rather than relying on generated answers alone. Improved accuracy from 42.0% to 61.7% on a fixed 240-example development subset.</p>
+              </div>
+              <div class="border-t border-light-outline-variant pt-gutter-sm">
+                <a href="https://github.com/nganhuongg/self-improving-finance-agent" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-between w-full px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">View technical report</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Project 6 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <img src="./assets/teacher.png" alt="Teacher Allocation" class="w-full h-48 object-cover border border-light-outline-variant">
+                <header class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">C++ · Min-cost max-flow · Flask · Next.js</span>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface !font-bold">Teacher Allocation Optimization System</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Transformed a teacher allocation problem into a constrained flow network and implemented a min-cost max-flow solver. Reduced total travel distance by an average of 40% compared with a greedy baseline on synthetic scenarios.</p>
+              </div>
+              <div class="border-t border-light-outline-variant pt-gutter-sm">
+                <div class="flex gap-gutter-sm">
+                  <a href="https://github.com/tony-ng-vn/Soda-hack" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-between flex-1 px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">GitHub</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                  </a>
+                  <a href="https://teacher-allocation-system.vercel.app/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-between flex-1 px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Demo</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Expandable More Projects Archive -->
+          <div class="mt-gutter-lg">
+            <details data-component-id="accordion-more-projects" data-component-type="accordion" data-component-variant="single" class="group bg-light-surface-container-lowest border border-light-outline-variant">
+              <summary class="list-none cursor-pointer px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors select-none">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-xs sm:gap-gutter-md">
+                  <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Other Projects</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">More work across observability, speech translation, environmental data, and analytics</span>
+                </div>
+                <span class="inline-flex items-center gap-gutter-xs px-4 py-1.5 border border-light-primary-container rounded-full text-light-on-surface shrink-0">
+                  <span data-design-text-token="label-md" class="font-label text-label-md js-more-projects-label">Show more projects (4)</span>
+                  <span class="material-symbols-outlined text-[18px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </span>
+              </summary>
+
+              <div class="border-t border-light-outline-variant p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <article class="border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-1">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Observability</span>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface !font-bold">TraceForge</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">A reference implementation for tracing decisions across agents in a credit assessment workflow. It connects agent activity and tool calls in a Neo4j provenance graph, with a dashboard for inspecting how source data feeds into a decision.</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Python · Neo4j · Next.js</p>
+                    <div class="flex flex-wrap gap-gutter-sm">
+                      <a href="https://github.com/ElijahUmana/traceforge" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-1.5 border border-light-primary-container rounded-full font-label text-label-md text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors" aria-label="View TraceForge on GitHub">GitHub <span class="material-symbols-outlined text-[16px] ml-1" aria-hidden="true">open_in_new</span></a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-1">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Speech translation</span>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface !font-bold">Vietnamese–English Speech Translation</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">A Whisper-based Vietnamese-to-English speech translation pipeline exploring how model size, LoRA fine-tuning, and decoding choices affect translation. The project evaluates model outputs to compare experimental approaches.</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Python · PyTorch · Whisper · LoRA</p>
+                    <div class="flex flex-wrap gap-gutter-sm">
+                      <a href="https://github.com/nganhuongg/vietnamese-english-direct-translaction" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-1.5 border border-light-primary-container rounded-full font-label text-label-md text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors" aria-label="View Vietnamese–English Speech Translation on GitHub">GitHub <span class="material-symbols-outlined text-[16px] ml-1" aria-hidden="true">open_in_new</span></a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-1">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Environmental data</span>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface !font-bold">Bay Area Environmental Dashboard</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">An interactive dashboard for exploring environmental and population indicators across 101 Bay Area cities. It brings data into a map-based interface so users can explore and compare indicators across locations.</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Python · FastAPI · React · Mapbox</p>
+                    <div class="flex flex-wrap gap-gutter-sm">
+                      <a href="https://github.com/kh268/urban-planner" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-1.5 border border-light-primary-container rounded-full font-label text-label-md text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors" aria-label="View Bay Area Environmental Dashboard on GitHub">GitHub <span class="material-symbols-outlined text-[16px] ml-1" aria-hidden="true">open_in_new</span></a>
+                      <a href="https://app.notion.com/p/XANHinsights-327a00f7305b80cbb94ed6177235de1c?source=copy_link&amp;__dm_a=1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-1.5 border border-light-primary-container rounded-full font-label text-label-md text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">Case study <span class="material-symbols-outlined text-[16px] ml-1" aria-hidden="true">open_in_new</span></a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-1">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Data analytics</span>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface !font-bold">Business Analytics &amp; Forecasting</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">An analysis of revenue and cost patterns paired with time-series forecasting experiments. It uses lag and rolling features and temporal validation to compare models on future periods.</p>
+                  </div>
+                  <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Python · Pandas · Scikit-learn · LightGBM</p>
+                    <div class="flex flex-wrap gap-gutter-sm">
+                      <a href="https://github.com/nganhuongg/business-data-analysis-and-prediction" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-1.5 border border-light-primary-container rounded-full font-label text-label-md text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors" aria-label="View Business Analytics &amp; Forecasting on GitHub">GitHub <span class="material-symbols-outlined text-[16px] ml-1" aria-hidden="true">open_in_new</span></a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </details>
+          </div>
+        </section>
+
+
+
+        <!-- 5. SKILLS SECTION (Editorial Horizontal Table Layout, No Card Boxes) -->
+        <section id="skills" aria-labelledby="skills-heading"
+          class="bg-light-surface-container-lowest shadow-sm border border-light-outline-variant p-gutter-lg md:p-gutter-xl">
+
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md pb-gutter-md mb-gutter-md">
+
+            <h2 id="skills-heading" data-design-text-token="display-lg"
+              class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-surface">
+              SKILLS
+            </h2>
+
+          </div>
+
+          <div class="border-t border-b border-light-primary-container divide-y divide-light-outline-variant">
+
+            <!-- Row 1: Programming -->
+            <div class="py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+              <div class="lg:col-span-5 flex flex-col gap-1">
+                <h3 class="font-headline text-headline-md text-light-on-surface !font-bold">
+                  Programming
+                </h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  Languages I use to build systems, applications, and computational experiments.
+                </p>
+              </div>
+
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm lg:pt-gutter-md">
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">C++</span>
+                  <span class="font-body text-body-sm text-light-secondary">Algorithms &amp; systems</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">Python</span>
+                  <span class="font-body text-body-sm text-light-secondary">Backend, AI &amp; data</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">TypeScript · JavaScript</span>
+                  <span class="font-body text-body-sm text-light-secondary">Web applications</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">SQL</span>
+                  <span class="font-body text-body-sm text-light-secondary">Data querying &amp; modeling</span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Row 2: Application & Data Engineering -->
+            <div class="py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+              <div class="lg:col-span-5 flex flex-col gap-1">
+                <h3 class="font-headline text-headline-md text-light-on-surface !font-bold">
+                  Application &amp; Data Engineering
+                </h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  Building application interfaces, backend services, and data infrastructure.
+                </p>
+              </div>
+
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm lg:pt-gutter-md">
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">React · Next.js</span>
+                  <span class="font-body text-body-sm text-light-secondary">Frontend development</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">FastAPI · Flask</span>
+                  <span class="font-body text-body-sm text-light-secondary">Backend development</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">PostgreSQL · Supabase</span>
+                  <span class="font-body text-body-sm text-light-secondary">Data infrastructure</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">API Integration</span>
+                  <span class="font-body text-body-sm text-light-secondary">Third-party services</span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Row 3: AI & Model Engineering -->
+            <div class="py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+              <div class="lg:col-span-5 flex flex-col gap-1">
+                <h3 class="font-headline text-headline-md text-light-on-surface !font-bold">
+                  AI &amp; Model Engineering
+                </h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  Developing AI systems, working with model architectures, and evaluating model behavior.
+                </p>
+              </div>
+
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm lg:pt-gutter-md">
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">PyTorch · Hugging Face</span>
+                  <span class="font-body text-body-sm text-light-secondary">Training &amp; inference</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">LangChain · RAG</span>
+                  <span class="font-body text-body-sm text-light-secondary">Agent orchestration</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">GGML · GGUF</span>
+                  <span class="font-body text-body-sm text-light-secondary">Model formats &amp; execution</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">LangGraph</span>
+                  <span class="font-body text-body-sm text-light-secondary">Stateful agent workflows</span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Row 4: Infrastructure & Deployment -->
+            <div class="py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+              <div class="lg:col-span-5 flex flex-col gap-1">
+                <h3 class="font-headline text-headline-md text-light-on-surface !font-bold">
+                  Infrastructure &amp; Deployment
+                </h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  Managing execution environments, cloud workloads, and application deployments.
+                </p>
+              </div>
+
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm lg:pt-gutter-md">
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">Docker</span>
+                  <span class="font-body text-body-sm text-light-secondary">Containerization</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">Daytona</span>
+                  <span class="font-body text-body-sm text-light-secondary">Execution environments</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">Modal</span>
+                  <span class="font-body text-body-sm text-light-secondary">Cloud computing</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">Vercel · Render</span>
+                  <span class="font-body text-body-sm text-light-secondary">Application deployment</span>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Row 5: Development & Testing -->
+            <div class="py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+              <div class="lg:col-span-5 flex flex-col gap-1">
+                <h3 class="font-headline text-headline-md text-light-on-surface !font-bold">
+                  Development &amp; Testing
+                </h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  Maintaining codebases, validating implementations, and automating development workflows.
+                </p>
+              </div>
+
+              <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm lg:pt-gutter-md">
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">Git · GitHub</span>
+                  <span class="font-body text-body-sm text-light-secondary">Version control</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">CMake · CTest</span>
+                  <span class="font-body text-body-sm text-light-secondary">C++ builds &amp; testing</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">pytest</span>
+                  <span class="font-body text-body-sm text-light-secondary">Unit &amp; integration testing</span>
+                </div>
+
+                <div class="border-l border-light-outline-variant pl-gutter-sm">
+                  <span class="font-label text-label-md text-light-on-surface block">Playwright</span>
+                  <span class="font-body text-body-sm text-light-secondary">Browser automation</span>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- 6. CONTACT SECTION (Greige Card Footer) -->
+        <footer id="contact" aria-labelledby="contact-heading"
+          class="bg-light-surface-container shadow-sm border border-light-outline-variant p-gutter-lg md:p-gutter-xl">
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+
+            <!-- Contact Introduction -->
+            <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+
+              <h2 id="contact-heading"
+                data-design-text-token="display-lg"
+                class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-surface">
+                CONTACT
+              </h2>
+
+              <p data-design-text-token="body-md"
+                class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+                I’m excited to work on software systems, solve real-world business challenges, and explore unfamiliar problems across different fields. If you’d like to discuss a project or exchange ideas, I’d love to chat.
+              </p>
+
+            </div>
+
+            <!-- Contact Cards -->
+            <div class="lg:col-span-8 grid gap-gutter-md items-stretch"
+              style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));">
+
+              <!-- Email -->
+              <a href="mailto:nganhuong.nguyenn@gmail.com"
+                data-component-id="card-interactive"
+                data-component-type="card"
+                data-component-variant="interactive"
+                class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md h-full hover:border-light-primary-container transition-colors">
+
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm"
+                    class="font-headline text-headline-sm text-light-on-surface">
+                    Email
+                  </span>
+
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface"
+                    aria-hidden="true">
+                    mail
+                  </span>
+                </div>
+
+                <span data-design-text-token="body-sm"
+                  class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                  nganhuong.nguyenn@gmail.com
+                </span>
+
+              </a>
+
+              <!-- GitHub -->
+              <a href="https://github.com/nganhuongg"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-component-id="card-interactive"
+                data-component-type="card"
+                data-component-variant="interactive"
+                class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md h-full hover:border-light-primary-container transition-colors">
+
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm"
+                    class="font-headline text-headline-sm text-light-on-surface">
+                    GitHub
+                  </span>
+
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface"
+                    aria-hidden="true">
+                    arrow_outward
+                  </span>
+                </div>
+
+                <span data-design-text-token="body-sm"
+                  class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                  github.com/nganhuongg
+                </span>
+
+              </a>
+
+              <!-- LinkedIn -->
+              <a href="https://www.linkedin.com/in/nganhuongnguyenn"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-component-id="card-interactive"
+                data-component-type="card"
+                data-component-variant="interactive"
+                class="bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md h-full hover:border-light-primary-container transition-colors">
+
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="headline-sm"
+                    class="font-headline text-headline-sm text-light-on-surface">
+                    LinkedIn
+                  </span>
+
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface"
+                    aria-hidden="true">
+                    arrow_outward
+                  </span>
+                </div>
+
+                <span data-design-text-token="body-sm"
+                  class="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                  linkedin.com/in/nganhuongnguyenn
+                </span>
+
+              </a>
+
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="mt-gutter-xl pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+
+            <span data-design-text-token="label-sm"
+              class="font-label text-label-sm text-light-secondary">
+              © 2026 Ngan Huong Nguyen
+            </span>
+
+            <a href="#top"
+              class="font-label text-label-sm text-light-on-surface hover:underline underline-offset-4">
+
+              <span data-design-text-token="label-sm">
+                Back to top
+              </span>
+
+            </a>
+
+          </div>
+
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Saved project case-study content. Use this when building the separate project HTML pages. -->
+  <script type="application/json" id="project-details-data">
+{
+  "sparse-adapter": {
+    "url": "https://github.com/ggml-org/llama.cpp/pull/25971",
+    "kicker": "Open-source inference",
+    "title": "Sparse Adapter Support for llama.cpp",
+    "summary": "Extended an open-source inference framework to support Sparsetral, from model conversion to C++ graph execution.",
+    "problem": "Sparsetral combines a dense feed-forward network with routed adapters, which needed a distinct path through conversion and inference.",
+    "contribution": "Extended Python conversion and GGUF metadata, then added C++ loading and graph construction for the dense network and adapters.",
+    "evidence": "Verified conversion, loading and graph execution; compared next-token logits with a Hugging Face reference and ran focused regression checks. Submitted upstream for review.",
+    "stack": "C++ · Python · GGML/GGUF · Numerical validation",
+    "href": "https://github.com/ggml-org/llama.cpp/pull/25971"
+  },
+  "teacher-allocation": {
+    "url": "https://github.com/tony-buildd/Soda-hack",
+    "kicker": "Algorithms & optimization",
+    "title": "Teacher Allocation Optimization",
+    "summary": "Built an optimization system that matches teachers to schools under subject and staffing constraints while minimizing travel distance.",
+    "problem": "Teacher assignments need to respect subject requirements and school demand while considering total travel across all assignments.",
+    "contribution": "Modeled the problem as a flow graph and implemented a C++ min-cost max-flow solver, connected to a Flask backend and Next.js interface.",
+    "evidence": "On self-generated synthetic scenarios, total travel distance was 40% lower on average than a greedy baseline; this is not a real-world deployment result.",
+    "stack": "C++ · Min-cost max-flow · Flask · Next.js",
+    "href": "https://github.com/tony-buildd/Soda-hack"
+  },
+  "navigation-sdk": {
+    "url": "https://github.com/nganhuongg/AI-Navigation-SDK",
+    "kicker": "Full-stack & graph algorithms",
+    "title": "AI Navigation SDK",
+    "summary": "Helped build a voice-first hospital navigation prototype that turns visit instructions into a checklist and room-level routes.",
+    "problem": "Visitors can struggle to interpret forms and find their way between hospital rooms, buildings, and administrative steps.",
+    "contribution": "Our team built a prototype with form review, structured visit checklists, shared session state, and Dijkstra-based room-level routing.",
+    "evidence": "Runner-up at the 2026 Vietnamese National Student HackAIthon. OCR matched required fields in 165 of 186 cases across 36 forms; real-hospital validation remains.",
+    "stack": "Python · FastAPI · TypeScript · Dijkstra",
+    "href": "https://github.com/nganhuongg/AI-Navigation-SDK"
+  },
+  "vietfin-qa": {
+    "url": "https://github.com/nganhuongg/self-improving-finance-agent",
+    "kicker": "Evaluation & programming languages",
+    "title": "VietFin Program QA",
+    "summary": "Built a financial question-answering pipeline that converts model outputs into executable programs, making calculations easier to inspect.",
+    "problem": "Plausible answers can use wrong inputs or formulas, and a final number alone makes errors difficult to trace.",
+    "contribution": "Used an eight-operation domain-specific language and deterministic executor; built an evaluation loop to investigate failures and compare strategies.",
+    "evidence": "Accuracy increased from 42.0% to 61.7% on a 240-example development subset used for strategy selection. Untouched test evaluation remains necessary.",
+    "stack": "Python · DSL design · Inference · Evaluation",
+    "href": "https://github.com/nganhuongg/self-improving-finance-agent"
+  }
+}
+  </script>
+  
+  <script>
+    document.querySelectorAll('details').forEach(function (detailEl) {
+      var label = detailEl.querySelector('.js-toggle-label');
+      if (label) {
+        detailEl.addEventListener('toggle', function () {
+          label.textContent = detailEl.open ? 'Show less' : 'Read more';
+        });
+      }
+      var moreLabel = detailEl.querySelector('.js-more-projects-label');
+      if (moreLabel) {
+        detailEl.addEventListener('toggle', function () {
+          moreLabel.textContent = detailEl.open ? 'Show fewer projects' : 'Show more projects (4)';
+        });
+      }
+    });
+
+
+
+    // TEMPORARY: after creating each project HTML page, remove its
+    // data-project-placeholder attribute to enable normal link navigation.
+    document.querySelectorAll('[data-project-placeholder]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        link.querySelector('span').textContent = 'Coming soon';
+      });
+    });
+
+    // Measure the actual sticky header, including any navigation wrapping.
+    const portfolioHeader = document.querySelector('body > div > div > header');
+    function updateNavHeight() {
+      document.documentElement.style.setProperty(
+        '--portfolio-nav-height',
+        portfolioHeader.getBoundingClientRect().height + 'px'
+      );
+    }
+    updateNavHeight();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(updateNavHeight).observe(portfolioHeader);
+    }
+    window.addEventListener('resize', updateNavHeight);
+</script>
+
+
+</body></html>

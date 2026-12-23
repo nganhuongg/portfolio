@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéScout — Reliable Agentic Marketplace System | Ngan Huong Nguyen</title>
+    <meta name="author" content="Ngan Huong Nguyen">
+    <meta name="description" content="A technical case study of PokéScout: evidence-backed card research, bounded purchase optimization, and reliable synthetic marketplace actions.">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#1E1D1B',
+            'light-on-primary': '#F8F6F2',
+            'light-primary-container': '#1E1D1B',
+            'light-on-primary-container': '#F8F6F2',
+            'light-secondary': '#4A4640',
+            'light-on-secondary': '#F8F6F2',
+            'light-surface': '#F3EFEA',
+            'light-surface-container-lowest': '#F8F6F2',
+            'light-surface-container-low': '#EAE6E0',
+            'light-surface-container': '#D6D1CA',
+            'light-on-surface': '#1E1D1B',
+            'light-on-surface-variant': '#55524E',
+            'light-outline': '#8A847C',
+            'light-outline-variant': '#C4BEB5',
+          },
+          fontFamily: {
+            'display': ['"Poiret One"', 'sans-serif'],
+            'headline': ['"Poiret One"', 'sans-serif'],
+            'title': ['"DM Sans"', 'sans-serif'],
+            'body': ['"DM Sans"', 'sans-serif'],
+            'label': ['"DM Sans"', 'sans-serif'],
+            'mono': ['"IBM Plex Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-xl': ['56px', { lineHeight: '60px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'headline-sm': ['18px', { lineHeight: '22px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+            'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+            'stat-xl': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '600' }],
+            'stat-xl-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          borderRadius: {
+            'none': '0px',
+            'sm': '2px',
+            'DEFAULT': '4px',
+            'full': '9999px',
+          },
+        }
+      }
+    };
+  </script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Poiret+One&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    /* Section titles: title case and genuine bold weight. */
+    .case-section-title {
+      font-family: "DM Sans", sans-serif;
+      font-weight: 700 !important;
+      text-transform: none;
+    }
+    article section[id] { scroll-margin-top: 6rem; }
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .architecture-map { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .diagram-lane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .diagram-caption { font: 600 13px/1.4 "DM Sans", sans-serif; color: #4A4640; }
+    .flow-row { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; min-width: 0; }
+    .flow-node { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #8A847C; padding: 12px 8px; background: #EAE6E0; text-align: center; min-width: 0; overflow-wrap: anywhere; }
+    .flow-node strong { font: 600 13px/1.35 "DM Sans", sans-serif; color: #1E1D1B; }
+    .flow-node span { font: 400 12px/1.4 "DM Sans", sans-serif; color: #55524E; }
+    .shared-store { background: #F8F6F2; border: 1.5px solid #1E1D1B; padding: 16px 10px; }
+    .flow-arrow { align-self: center; flex: 0 0 17px; position: relative; height: 1px; background: #8A847C; }
+    .flow-arrow::after { content: ""; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid #8A847C; border-right: 1px solid #8A847C; transform: rotate(45deg); }
+    .diagram-connector { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #55524E; font: 400 12px/1.4 "DM Sans", sans-serif; text-align: center; }
+    .outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    article table { min-width: 440px; }
+    article, article section, article figure { min-width: 0; overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      .flow-row { flex-direction: column; }
+      .flow-arrow { flex: 0 0 15px; width: 1px; }
+      .flow-arrow::after { right: -2.5px; top: auto; bottom: 0; transform: rotate(135deg); }
+      .outcome-grid { grid-template-columns: 1fr; }
+      article section[id] { scroll-margin-top: 8rem; }
+    }
+
+    /* Expandable public-facing examples and responsive case-study diagrams. */
+    .case-subsection { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding-top: 6px; }
+    .case-subsection + .case-subsection { border-top: 1px solid #C4BEB5; padding-top: 20px; margin-top: 4px; }
+    .pipeline-timeline { list-style: none; counter-reset: pipeline-step; margin: 4px 0 0; padding: 0; }
+    .pipeline-step { position: relative; display: flex; flex-direction: column; gap: 12px; margin-left: 15px; padding: 0 0 28px 32px; border-left: 1px solid #C4BEB5; counter-increment: pipeline-step; min-width: 0; }
+    .pipeline-step:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .pipeline-step::before { content: counter(pipeline-step); position: absolute; top: 0; left: -15px; width: 29px; height: 29px; display: flex; align-items: center; justify-content: center; border: 1px solid #8A847C; border-radius: 50%; background: #F8F6F2; color: #1E1D1B; font: 600 13px/1 "DM Sans", sans-serif; }
+    .pipeline-step h4 { min-height: 29px; display: flex; align-items: center; }
+
+    .case-example { border: 1px solid #C4BEB5; background: #F8F6F2; }
+    .case-example summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; padding: 12px 15px; list-style: none; font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 600; line-height: 1.5; color: #1E1D1B; transition: background .15s; }
+    .case-example summary::marker { content: ""; }
+    .case-example summary::after { content: "+"; font: 400 21px/1 "DM Sans", sans-serif; flex: 0 0 auto; }
+    .case-example[open] summary::after { content: "−"; }
+    .case-example[open] summary { border-bottom: 1px solid #C4BEB5; }
+    .case-example summary:hover, .case-example summary:focus-visible { background: #EAE6E0; }
+    .case-example summary:focus-visible { outline: 2px solid #1E1D1B; outline-offset: 2px; }
+    .example-content { display: flex; flex-direction: column; gap: 12px; padding: 15px; min-width: 0; }
+    .example-quote { padding: 12px; background: #EAE6E0; border-left: 2px solid #8A847C; display: flex; flex-direction: column; gap: 5px; }
+    .case-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .case-card { display: flex; flex-direction: column; gap: 5px; background: #F8F6F2; border: 1px solid #C4BEB5; padding: 12px; min-width: 0; }
+    .case-card-grid .case-example { margin-top: auto; }
+    .case-list > li { position: relative; padding-left: 1.1em; }
+    .case-list > li::before { content: "\2022"; position: absolute; left: 0; color: #8A847C; }
+    .overview-grid { display: grid; grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr); align-items: stretch; gap: 4px; min-width: 0; }
+    .overview-link { align-self: center; justify-self: center; color: #55524E; font: 500 19px/1 'DM Sans',sans-serif; }
+    .overview-grid .flow-node { min-height: 80px; }
+    .overview-grid .shared-store { padding: 12px 6px; }
+    .overview-ai { grid-column: 3; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .overview-ai .flow-node { min-height: 58px; }
+    .outline-node { background: #F8F6F2; }
+    .vertical-link { display: none; }
+    .results-comparison, .case-before-after { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .results-comparison { border-top: 1px solid #C4BEB5; border-bottom: 1px solid #C4BEB5; padding: 20px 0; }
+    .result-metric { display: flex; flex-direction: column; gap: 6px; }
+    .result-metric + .result-metric { border-left: 1px solid #C4BEB5; padding-left: 16px; }
+    @media (max-width: 640px) {
+      .case-card-grid, .case-before-after { grid-template-columns: 1fr; }
+      .overview-grid { grid-template-columns: 1fr; gap: 5px; }
+      .overview-grid .flow-node { min-height: 0; }
+      .overview-ai { grid-column: 1; margin-top: 8px; padding-top: 12px; border-top: 1px solid #C4BEB5; }
+      .overview-ai .diagram-connector span:first-child { display: none; }
+      .overview-ai .diagram-connector span:last-child { font-size: 0; }
+      .overview-ai .diagram-connector span:last-child::after { content: "Separate integration: Chatbot ↔ OpenAI API"; font-size: 12px; }
+      .horizontal-link { display: none; } .vertical-link { display: inline; }
+      .result-metric + .result-metric { padding-left: 10px; }
+      .results-comparison { gap: 10px; }
+      .example-content { padding: 12px; }
+    }
+
+
+    /* Architecture: explicit flow, readable component blocks and labeled return paths. */
+    .case-diagram {
+      --map-line: #8A847C;
+      --map-border: #C4BEB5;
+      --map-bg: #F8F6F2;
+      border: 1px solid var(--map-border);
+      padding: 18px;
+      background: var(--map-bg);
+      min-width: 0;
+      overflow: hidden;
+      font-family: "DM Sans", sans-serif;
+    }
+    .map-overview-desktop {
+      display: grid;
+      grid-template-columns: minmax(0,.92fr) 23px minmax(0,.8fr) 59px minmax(0,1.45fr) 28px minmax(0,1.18fr);
+      grid-template-rows: auto 42px auto 48px auto;
+      align-items: center;
+      gap: 0;
+      min-width: 0;
+    }
+    .map-box {
+      box-sizing: border-box;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #F8F6F2;
+      border: 1px solid #C4BEB5;
+      border-radius: 4px;
+      padding: 11px 10px;
+      color: #1E1D1B;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+    .map-box strong { font-weight: 700; font-size: 15px; line-height: 1.35; }
+    .map-tech { color: #4A4640; font-weight: 500; }
+    .map-text { color: #55524E; }
+    .map-channels { list-style: none; padding: 0; margin: 1px 0 0; display: grid; gap: 3px; color: #4A4640; }
+    .map-channels li { padding: 2px 0; border-top: 1px solid #EAE6E0; }
+    .map-engine { background: #EAE6E0; border: 1.5px solid #8A847C; padding: 11px; }
+    .map-engine-stages { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+    .map-engine-stages div { border: 1px solid #C4BEB5; border-radius: 3px; background: #F8F6F2; padding: 7px 6px; color: #1E1D1B; font-size: 13px; line-height: 1.35; }
+    .map-db, .map-dashboard { background: #F3EFEA; }
+    .map-api { grid-column: 5; grid-row: 1; }
+    .map-api-edge { grid-column: 5; grid-row: 2; }
+    .map-guest { grid-column: 1; grid-row: 3; }
+    .map-guest-edge { grid-column: 2; grid-row: 3; }
+    .map-hostex { grid-column: 3; grid-row: 3; }
+    .map-host-engine { grid-column: 4; grid-row: 3; display: flex; flex-direction: column; gap: 12px; }
+    .map-overview-desktop > .map-engine { grid-column: 5; grid-row: 3; }
+    .map-db-edge { grid-column: 6; grid-row: 3; }
+    .map-db { grid-column: 7; grid-row: 3; }
+    .map-review-edge { grid-column: 5; grid-row: 4; }
+    .map-publish-edge { grid-column: 7; grid-row: 4; }
+    .map-manual-edge { grid-column: 3; grid-row: 4; }
+    .map-manual-elbow { grid-column: 3 / 5; grid-row: 5; }
+    .map-staff { grid-column: 5; grid-row: 5; }
+    .map-staff-dashboard { grid-column: 6; grid-row: 5; }
+    .map-dashboard { grid-column: 7; grid-row: 5; }
+    .map-link { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #55524E; font-size: 11px; font-weight: 600; line-height: 1.2; }
+    .map-link i { width: 100%; height: 1.5px; background: var(--map-line); display: block; position: relative; }
+    .map-link i::after, .map-link.two-way i::before, .map-link.reverse i::before {
+      content: ""; position: absolute; top: 50%; width: 0; height: 0;
+      border-top: 4px solid transparent; border-bottom: 4px solid transparent; transform: translateY(-50%);
+    }
+    .map-link i::after { right: 0; border-left: 7px solid var(--map-line); }
+    .map-link.two-way i::before, .map-link.reverse i::before { left: 0; border-right: 7px solid var(--map-line); }
+    .map-link.reverse i::after { display: none; }
+    .map-vertical { min-height: 40px; height: 100%; position: relative; color: #55524E; display: flex; align-items: center; justify-content: center; font: 600 12px/1.3 "DM Sans", sans-serif; }
+    .map-vertical i { height: 100%; width: 1.5px; display: block; background: var(--map-line); position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+    .map-vertical i::after, .map-vertical.bidirectional i::before, .map-vertical.up i::before {
+      content: ""; width: 0; height: 0; left: 50%; position: absolute;
+      border-left: 4px solid transparent; border-right: 4px solid transparent; transform: translateX(-50%);
+    }
+    .map-vertical i::after { bottom: 0; border-top: 7px solid var(--map-line); }
+    .map-vertical.bidirectional i::before, .map-vertical.up i::before { top: 0; border-bottom: 7px solid var(--map-line); }
+    .map-vertical.up i::after { display: none; }
+    .map-vertical span { position: relative; background: #F8F6F2; margin-left: 64px; padding: 1px 3px; }
+    .map-manual-elbow { height: 100%; min-height: 70px; position: relative; }
+    .map-manual-elbow i { position: absolute; box-sizing: border-box; top: 0; left: calc((100% - 59px) / 2); height: 50%; right: 0; border-left: 1.5px solid var(--map-line); border-bottom: 1.5px solid var(--map-line); }
+    .map-manual-elbow span { position: absolute; left: calc((100% - 59px) / 2 + 5px); bottom: calc(50% + 5px); font: 600 11px/1.2 "DM Sans",sans-serif; color: #55524E; }
+    .map-overview-mobile { display: none; }
+    .map-pipeline { --arrow-width: 24px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr) var(--arrow-width)) minmax(0,1fr); align-items: stretch; }
+    .map-stage { background: #EAE6E0; justify-content: center; text-align: center; padding: 13px 8px; min-height: 100px; }
+    .map-stage strong { font-size: 15px; }
+    .map-routing-bridge { height: 30px; position: relative; }
+    .map-routing-bridge i { position: absolute; width: calc(37.5% + 9px); right: calc(12.5% - 9px); height: 50%; top: 0; border-right: 1.5px solid var(--map-line); border-bottom: 1.5px solid var(--map-line); }
+    .map-routing-bridge::after { content: ""; position: absolute; left: 50%; top: 50%; bottom: 0; width: 1.5px; background: var(--map-line); }
+    .map-outcome-bus { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); height: 22px; gap: 10px; }
+    .map-outcome-bus::before { content: ""; position: absolute; left: calc((100% - 20px) / 6); right: calc((100% - 20px) / 6); top: 0; height: 1.5px; background: var(--map-line); }
+    .map-outcome-bus i { position: relative; background: var(--map-line); width: 1.5px; height: 100%; justify-self: center; }
+    .map-outcome-bus i::after { content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); border-top: 7px solid var(--map-line); border-left: 4px solid transparent; border-right: 4px solid transparent; }
+    .map-outcome-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .map-result { background: #F3EFEA; text-align: center; justify-content: center; min-height: 78px; }
+    .guest-engine-diagram .map-pipeline { grid-template-columns: 1fr; }
+    .guest-engine-diagram .map-pipeline .map-link { height: 28px; }
+    .guest-engine-diagram .map-pipeline .map-link i { transform: rotate(90deg); width: 28px; }
+    .guest-engine-diagram .map-stage { min-height: auto; }
+    .guest-engine-diagram .map-routing-bridge { height: 22px; }
+    .guest-engine-diagram .map-routing-bridge i { display: none; }
+    .guest-engine-diagram .map-routing-bridge::after { top: 0; }
+    @media (max-width: 760px) {
+      .case-diagram { padding: 14px; }
+      .map-overview-desktop { display: none; }
+      .map-overview-mobile { display: flex; flex-direction: column; }
+      .map-overview-mobile .map-box { text-align: center; }
+      .map-overview-mobile .map-vertical { min-height: 36px; height: 36px; }
+      .map-overview-mobile .map-box.map-engine { background: #EAE6E0; }
+      .map-mobile-dependencies, .map-mobile-staff { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+      .map-mobile-staff { border-top: 1px solid #C4BEB5; margin-top: 12px; padding-top: 3px; }
+      .map-mobile-return { padding-top: 12px; font-size: 13px; text-align: center; color: #4A4640; line-height: 1.5; }
+      .map-pipeline { grid-template-columns: 1fr; }
+      .map-pipeline .map-link { height: 28px; }
+      .map-pipeline .map-link i { transform: rotate(90deg); width: 28px; }
+      .map-pipeline .map-stage { min-height: auto; }
+      .map-routing-bridge { height: 22px; }
+      .map-routing-bridge i { display: none; }
+      .map-routing-bridge::after { top: 0; }
+      .map-outcome-grid { gap: 5px; }
+      .map-outcome-bus { gap: 5px; }
+      .map-outcome-bus::before { left: calc((100% - 10px)/6); right: calc((100% - 10px)/6); }
+      .map-result { padding: 8px 5px; font-size: 12px; }
+      .map-result strong { font-size: 13px; }
+    }
+
+
+    .map-overview-desktop .map-tall-cell { align-self: stretch; display: grid; grid-template-rows: 1fr auto 1fr; min-width: 0; background: transparent; }
+    .map-tall-cell > .map-box { grid-row: 2; }
+    .map-tall-cell > i { grid-row: 3; width: 1.5px; height: 100%; justify-self: center; background: var(--map-line); position: relative; }
+    .map-tall-cell > i::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border-bottom: 7px solid var(--map-line); border-left: 4px solid transparent; border-right: 4px solid transparent; }
+    .map-db-fill { background: #F3EFEA; }
+    .map-overview-desktop .map-manual-edge i::before, .map-overview-desktop .map-publish-edge i::before { display: none; }
+    .map-overview-desktop .map-staff, .map-overview-desktop .map-dashboard { align-self: stretch; justify-content: center; }
+    .map-overview-desktop > .map-engine { align-self: stretch; justify-content: center; }
+    .map-link, .map-manual-elbow span { font-size: 12px; }
+    @media (max-width: 760px) {
+      .map-mobile-staff .map-vertical i { display: none; }
+      .map-mobile-staff .map-vertical span { margin-left: 0; font-size: 12px; }
+    }
+
+
+    /* Responsive diagrams for the hospital navigation case study. */
+    .nav-overview { display:grid; grid-template-columns:minmax(0,1fr) 28px minmax(0,1.38fr) 28px minmax(0,1.1fr); align-items:center; gap:0; }
+    .nav-stack { display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .nav-overview .map-box { padding:14px 10px; }
+    .nav-overview .map-engine { padding:14px 10px; }
+    .nav-overview .map-box strong { font-size:15px; }
+    .nav-secondary { background:#F3EFEA; }
+    .nav-pipeline { display:grid; grid-template-columns:repeat(3,minmax(0,1fr) 22px) minmax(0,1fr); align-items:stretch; }
+    .nav-pipeline .map-box { text-align:center; justify-content:center; padding:12px 8px; }
+    .nav-branch-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .nav-branch-grid .map-box { text-align:center; align-items:center; }
+    .nav-down { display:flex; justify-content:center; align-items:center; min-height:32px; font-size:24px; line-height:1; color:#8A847C; }
+    .nav-result { margin:0 auto; width:100%; max-width:420px; text-align:center; }
+    .nav-tech-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .nav-tech-row .case-card { padding:12px; }
+    .nav-table { width:100%; border-collapse:collapse; font-size:15px; line-height:1.5; text-align:left; }
+    .nav-table th,.nav-table td { border-bottom:1px solid #C4BEB5; padding:12px 10px; vertical-align:top; }
+    .nav-table th { font-weight:700; background:#EAE6E0; }
+    .nav-table-wrap { overflow-x:auto; }
+    @media(max-width:760px) {
+      .nav-overview,.nav-pipeline { grid-template-columns:1fr; }
+      .nav-overview .map-link,.nav-pipeline .map-link { height:28px; }
+      .nav-overview .map-link i,.nav-pipeline .map-link i { width:26px; transform:rotate(90deg); }
+      .nav-tech-row { grid-template-columns:1fr; }
+    }
+    @media(max-width:420px) { .nav-branch-grid { grid-template-columns:1fr; } }
+
+  
+    /* AI Navigation case study: vertically stacked system layers and editable media slots. */
+    .nav-architecture-vertical {display:flex; flex-direction:column; gap:0; align-items:stretch; padding:20px; }
+    .nav-arch-layer {border:1px solid #C4BEB5; background:#F3EFEA; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0;}
+    .nav-arch-layer.engine {border:1.5px solid #8A847C; background:#EAE6E0;}
+    .nav-arch-heading {display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 12px; font-size:16px; line-height:1.4; color:#1E1D1B;}
+    .nav-arch-heading span {font-size:14px; font-weight:500; color:#4A4640;}
+    .nav-arch-grid {display:grid; gap:9px; align-items:stretch; min-width:0;}
+    .nav-arch-grid.two {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .nav-arch-grid.three {grid-template-columns:repeat(3,minmax(0,1fr));}
+    .nav-arch-node {display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:5px; background:#F8F6F2; border:1px solid #C4BEB5; border-radius:3px; padding:13px 9px; min-width:0; overflow-wrap:anywhere; color:#1E1D1B; font: 500 14px/1.4 "DM Sans",sans-serif;}
+    .nav-arch-node strong {font-size:15px; line-height:1.35;}
+    .nav-arch-node span {font-size:14px; color:#4A4640;}
+    .nav-arch-store {display:flex; flex-direction:column; text-align:center; gap:3px; border:1px solid #8A847C; background:#F8F6F2; padding:10px; color:#1E1D1B; font-size:14px;}
+    .nav-arch-store span {color:#4A4640;}
+    .nav-arch-connector {display:flex; justify-content:center; align-items:center; gap:8px; min-height:46px; font-size:14px; font-weight:500; color:#4A4640;}
+    .nav-arch-connector span:first-child,.nav-service-connectors span {font-size:27px; color:#8A847C;}
+    .nav-service-connectors {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; padding:0 14px; text-align:center; height:36px;}
+    .nav-vertical-flow {display:flex; flex-direction:column; align-items:center; gap:0; max-width:490px; margin:auto;}
+    .nav-vertical-flow .nav-arch-node {width:100%; min-height:66px; background:#EAE6E0;}
+    .nav-flow-arrow {font-size:25px; height:32px; line-height:32px; color:#8A847C;}
+    .nav-detail-block {display:flex; flex-direction:column; gap:12px; padding-top:12px; min-width:0;}
+    .nav-detail-block + .nav-detail-block {border-top:1px solid #C4BEB5; margin-top:12px;}
+    .demo-slot {display:block; margin:4px 0 8px; width:100%; min-width:0;}
+    .demo-placeholder {box-sizing:border-box; aspect-ratio:var(--demo-aspect,16/9); min-height:150px; max-height:260px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; padding:20px; text-align:center; border:1px dashed #8A847C; background:#F3EFEA; color:#4A4640; font:400 14px/1.4 "DM Sans",sans-serif;}
+    .demo-placeholder strong {color:#1E1D1B; font-size:15px;}
+    .demo-placeholder .material-symbols-outlined {font-size:26px; color:#8A847C;}
+    .demo-slot figcaption { margin-top: 8px; color: #55524E; font: 400 14px/1.6 "DM Sans", sans-serif; }
+    .demo-media {display:block; width:100%; height:auto; border:1px solid #C4BEB5; background:#F8F6F2; object-fit:contain;}
+    .floor-figure {display:flex; flex-direction:column; gap:8px; min-width:0;}
+    .floor-figure+.floor-figure {padding-top:12px; border-top:1px solid #C4BEB5;}
+    .floor-preview {position:relative; display:block; width:100%; cursor:zoom-in; padding:0; border:1px solid #C4BEB5; background:white;}
+    .floor-preview img {display:block; width:100%; height:auto;}
+    .floor-zoom {display:block; font:500 13px/1.3 "DM Sans",sans-serif; color:#4A4640; padding:6px 10px; text-align:right; background:#F8F6F2; border-top:1px solid #C4BEB5;}
+    #floor-plan-dialog {max-width:96vw; max-height:94vh; width:min(96vw,1500px); background:#F8F6F2; border:1px solid #8A847C; padding:12px; color:#1E1D1B;}
+    #floor-plan-dialog::backdrop {background:rgba(30,29,27,.8);}
+    #floor-plan-dialog img {display:block; width:100%; max-height:82vh; object-fit:contain; background:white;}
+    #floor-plan-dialog form {display:flex; justify-content:flex-end; margin-bottom:8px;}
+    #floor-plan-dialog button {border:1px solid #8A847C; padding:6px 12px; font-weight:600; background:#F8F6F2;}
+    @media(max-width:520px) {
+      .nav-architecture-vertical {padding:12px;}
+      .nav-arch-layer {padding:9px;}
+      .nav-arch-grid.three {gap:5px;}
+      .nav-arch-node {padding:9px 4px; font-size:12px;}
+      .nav-arch-node strong {font-size:13px;}
+      .nav-arch-node span {font-size:12px;}
+      .nav-service-connectors {gap:5px; padding:0 9px;}
+      .nav-arch-grid.two .nav-arch-node {padding:12px 7px;}
+      .nav-arch-connector {font-size:12px;}
+    }
+
+  
+/* PokéScout case study: architecture, compact pipeline diagrams and reserved demo media. */
+.ps-architecture {padding:18px;gap:0;}
+.ps-architecture .nav-arch-layer {display:flex;flex-direction:column;gap:12px;}
+.ps-connector {display:flex;justify-content:center;align-items:center;gap:8px;min-height:38px;color:#4A4640;font:500 13px/1.4 "DM Sans",sans-serif;text-align:center;}
+.ps-connector span {color:#8A847C;font-size:24px;font-weight:500;}
+.ps-flow {display:flex;align-items:stretch;justify-content:space-between;gap:6px;min-width:0;}
+.ps-flow .nav-arch-node {flex:1;min-width:0;background:#EAE6E0;}
+.ps-arrow {align-self:center;color:#8A847C;font-weight:500;font-size:22px;}
+.ps-note {margin-top:14px;padding:12px;border:1px solid #C4BEB5;background:#F3EFEA;color:#4A4640;text-align:center;font:400 14px/1.5 "DM Sans",sans-serif;}
+.ps-note strong {color:#1E1D1B;}
+.ps-result-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;}
+.ps-result-grid .nav-arch-node strong {font-size:24px;font-variant-numeric:tabular-nums;}
+.ps-result-grid .nav-arch-node span {font-size:13px;}
+.ps-equations {background:#F3EFEA;border:1px solid #C4BEB5;display:flex;flex-direction:column;gap:0;padding:4px 14px;}
+.ps-equations>div {padding:12px 0;display:flex;flex-direction:column;gap:6px;}
+.ps-equations>div+div {border-top:1px solid #C4BEB5;}
+.ps-equations strong {font:600 14px/1.4 "DM Sans",sans-serif;}
+.ps-equations code {font:400 13px/1.5 "IBM Plex Mono",monospace;overflow-wrap:anywhere;}
+.ps-demo {scroll-margin-top:8rem;margin:6px 0 8px;min-width:0;}
+.ps-demo-media {display:block;width:100%;height:auto;max-height:540px;object-fit:contain;border:1px solid #C4BEB5;background:#F8F6F2;}
+.ps-demo figcaption {margin:8px 0 18px;color:#55524E;font:400 14px/1.6 "DM Sans",sans-serif;}
+.ps-demo > figure + figure {margin-top:18px;}
+.ps-demo figcaption:last-child {margin-bottom:0;}
+article code {font-family:"IBM Plex Mono",monospace;font-size:.9em;overflow-wrap:anywhere;}
+@media(max-width:640px) {
+ .ps-architecture {padding:12px;}
+ .ps-flow {flex-direction:column;}
+ .ps-arrow {transform:rotate(90deg);}
+ .ps-flow .nav-arch-node {width:100%;}
+ .ps-architecture .nav-arch-grid.three {grid-template-columns:1fr;}
+ .ps-result-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+/* Dashed node distinguishes planned monitoring from implemented paths. */
+.ps-planned {border:1.5px dashed #8A847C;background:#F3EFEA;}
+.ps-planned strong {font-weight:600;}
+
+.ps-input-grid {display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:10px;align-items:stretch;}
+.ps-input-flow {flex-direction:column;}
+.ps-input-flow .ps-arrow {transform:rotate(90deg);align-self:center;}
+@media(max-width:640px){.ps-input-grid {grid-template-columns:1fr;}}
+
+/* Sequential architecture: show the information transformation before the supporting services. */
+.ps-journey {display:flex;flex-direction:column;gap:0;max-width:860px;margin:0 auto;color:#1E1D1B;}
+.ps-journey-step {border:1px solid #BDB7AE;background:#EAE6E0;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.83fr);gap:14px;align-items:stretch;}
+.ps-journey-step:last-of-type {border-color:#8A847C;}
+.ps-journey-main {display:flex;flex-direction:column;gap:7px;min-width:0;align-self:center;}
+.ps-journey-heading {display:flex;align-items:center;gap:10px;margin:0;font:700 20px/1.25 "DM Sans",sans-serif;}
+.ps-journey-number {display:inline-grid;place-items:center;flex:0 0 30px;height:30px;background:#292724;color:#F8F6F2;font:700 15px/1 "DM Sans",sans-serif;}
+.ps-journey-desc {font:400 15px/1.45 "DM Sans",sans-serif;margin:0;color:#4A4640;}
+.ps-journey-tech {font:600 14px/1.4 "DM Sans",sans-serif;margin:0;color:#4A4640;}
+.ps-journey-output {border:1px solid #C4BEB5;background:#F8F6F2;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;overflow-wrap:anywhere;font:400 15px/1.45 "DM Sans",sans-serif;}
+.ps-journey-output strong {font-size:15px;font-weight:700;color:#1E1D1B;}
+.ps-journey-output span {color:#4A4640;}
+.ps-journey-arrow {height:35px;display:flex;justify-content:center;align-items:center;}
+.ps-journey-arrow::before {content:"";height:25px;width:2px;background:#827D74;position:relative;}
+.ps-journey-arrow::after {content:"";width:9px;height:9px;border-right:2px solid #827D74;border-bottom:2px solid #827D74;transform:rotate(45deg);position:absolute;margin-top:16px;}
+.ps-journey-action {display:flex;flex-direction:column;gap:9px;}
+.ps-journey-action div+div {border-top:1px solid #C4BEB5;padding-top:9px;}
+.ps-journey-action div {display:flex;flex-direction:column;gap:2px;}
+.ps-journey-services {margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #C4BEB5;padding-top:14px;}
+.ps-journey-service {padding:12px;border:1px solid #C4BEB5;background:#F3EFEA;display:flex;flex-direction:column;gap:5px;font:400 14px/1.5 "DM Sans",sans-serif;color:#4A4640;min-width:0;}
+.ps-journey-service strong {font-size:15px;color:#1E1D1B;}
+@media(max-width:550px) {
+ .ps-journey-step {grid-template-columns:1fr;gap:12px;padding:13px;}
+ .ps-journey-heading {font-size:18px;}
+ .ps-journey-services {grid-template-columns:1fr;}
+}
+
+</style>
+  </head>
+  <body class="bg-light-surface text-light-on-surface min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="min-h-[1024px] w-full flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Top Navigation Bar (Matches Portfolio Navigation + Back to Portfolio Link) -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <a href="../index.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary hover:text-light-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Back to portfolio</span>
+            </a>
+            <span class="text-light-outline-variant" aria-hidden="true">|</span>
+            <a href="../index.html" class="font-headline text-headline-sm text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="headline-sm"><strong>Ngan Huong Nguyen</strong></span>
+            </a>
+          </div>
+          <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs">
+            <a href="../index.html#about" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">About</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="../index.html#experience" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">Experience</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="../index.html#projects" class="font-label text-label-md text-light-on-surface underline underline-offset-4">
+            <span data-design-text-token="label-md">Projects</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="../index.html#skills" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">Skills</span>
+            </a>
+            <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+            <a href="../index.html#contact" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">Contact</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+      <main id="top" class="flex-1 w-full bg-light-surface-container-lowest">
+        <!-- 1. ABOVE-THE-FOLD: PROJECT OVERVIEW + TL;DR + KEY STATISTICS -->
+        <section aria-labelledby="project-title" class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-xl">
+          <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+            <!-- Two-Column Overview + TL;DR -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+              <!-- Left: Project Overview -->
+              <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                <h1 id="project-title" data-design-text-token="display-xl" class="font-display text-display-xl-mobile md:text-display-xl uppercase text-light-on-surface text-balance">
+                  POKÉSCOUT
+                </h1>
+                <p class="font-title text-title-md font-semibold text-light-on-surface">
+                  Reliable Agentic Marketplace System
+                </p>
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+                  Collectors of Japanese Pokémon cards often spend hours checking marketplace listings for the right card at a good price. PokéScout lets them specify the cards they want, their condition preferences and budget, then investigates offers and returns a purchase plan with the evidence behind each choice. 
+                </p>
+                <!-- Repository / Demo Links -->
+                <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                  <a href="https://github.com/kh268/pokescout-agent" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-sm px-5 py-2 bg-light-primary-container text-light-on-primary-container border border-light-primary-container rounded-sm font-label text-label-md hover:opacity-90 transition-opacity">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">View GitHub repository</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                  </a>
+                  <a href="#evaluation" class="inline-flex items-center gap-gutter-sm px-5 py-2 bg-light-surface-container-lowest text-light-on-surface border border-light-primary-container rounded-sm font-label text-label-md hover:bg-light-surface-container-low transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Benchmark results</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">assessment</span>
+                  </a>
+                  <a href="#architecture" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface underline underline-offset-4 hover:text-light-secondary transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">View architecture</span>
+                  </a>
+                  <a href="#demo-overview" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface underline underline-offset-4 hover:text-light-secondary transition-colors"><span>View demo</span></a>
+                </div>
+              </div>
+              <!-- Right: TL;DR Summary -->
+              <aside aria-labelledby="tldr-heading" class="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+                  <h2 id="tldr-heading" data-design-text-token="headline-sm" class="case-section-title font-title text-headline-sm font-bold text-light-on-surface">
+                    tl;dr
+                  </h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Executive Summary</span>
+                </div>
+                <ul class="flex flex-col gap-gutter-sm">
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="text-light-on-surface font-body text-body-sm mt-0.5" aria-hidden="true">—</span>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                      <strong>Find the right cards:</strong> Gemini identifies cards from photos. AgentField and Tavily search Japanese marketplaces and extract listing information with source links.
+                    </p>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="text-light-on-surface font-body text-body-sm mt-0.5" aria-hidden="true">—</span>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                      <strong>Choose what to buy:</strong> Python rejects misleading or incomplete listings and finds the combination that fulfills the most requested cards without exceeding the budget.
+                    </p>
+                  </li>
+                  <li class="flex items-start gap-gutter-sm">
+                    <span class="text-light-on-surface font-body text-body-sm mt-0.5" aria-hidden="true">—</span>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                      <strong>Keep users in control:</strong> Next.js, FastAPI and SQLite manage the collection, track job progress, ask for missing information and require explicit approval for simulated order execution.
+                    </p>
+                  </li>
+                </ul>
+              </aside>
+            </div>
+            <!-- Key Statistics Row -->
+            <div class="border-t border-light-outline-variant pt-gutter-lg grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+              <div class="flex flex-col gap-1">
+                <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">136/136</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Python tests passed</span>
+              </div>
+              <div class="flex flex-col gap-1 border-l border-light-outline-variant pl-gutter-md">
+                <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">14</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Frontend tests passed in an earlier run</span>
+              </div>
+              <div class="flex flex-col gap-1 lg:border-l border-light-outline-variant lg:pl-gutter-md">
+                <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">2</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Japanese marketplaces supported for research</span>
+              </div>
+              <div class="flex flex-col gap-1 border-l border-light-outline-variant pl-gutter-md">
+                <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">2</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Collector and reseller workflows</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- 2. TWO-COLUMN TECHNICAL ARTICLE LAYOUT -->
+        <div class="max-w-7xl mx-auto px-gutter-lg md:px-gutter-xl py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Left Column: Narrow Sticky Table of Contents -->
+          <aside aria-label="Table of contents" class="lg:col-span-3 lg:sticky lg:top-24 flex flex-col gap-gutter-md border-b lg:border-b-0 lg:border-r border-light-outline-variant pb-gutter-md lg:pb-0 lg:pr-gutter-lg">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Contents</span>
+            </div>
+            <nav class="flex flex-row flex-wrap lg:flex-col gap-gutter-sm">
+              <a href="#problem" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Problem Description</span></a><a href="#architecture" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">System Architecture</span></a><a href="#implementation" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Implementation</span></a><a href="#evaluation" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Evaluation &amp; Results</span></a><a href="#decisions" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Engineering Decisions</span></a>
+            </nav>
+          </aside>
+          <!-- Right Column: Wide Reading Area (Comfortable Reading Width + Thin Horizontal Separators) -->
+          <article class="lg:col-span-9 flex flex-col gap-gutter-xl max-w-3xl min-w-0">
+            <section id="problem" aria-labelledby="problem-heading" class="flex flex-col gap-gutter-md">
+              <h2 id="problem-heading" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">
+                Problem Description
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                Finding a rare Pokémon card at a good price is a time-sensitive problem. New listings may appear at any moment, and an attractive offer can sell while a collector is still comparing prices. To avoid missing opportunities, collectors repeatedly check marketplace listings, often for the same cards.
+              </p>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                But comparing prices is not as simple as sorting listings by price. One Pokémon can have many printings; the same character may appear in a different set, condition or language. A cheap listing may refer to a different edition, have unknown shipping fees or already be sold. Collectors also need to keep track of cards they own and preserve money for the rest of their wishlist.
+              </p>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                PokéScout was designed to take over the repetitive research and comparison work while leaving the user in control of what to buy or sell. The goal is to help users reach an evidence-based decision sooner, rather than to make the model guess whether a card is a good deal.
+              </p>
+              <div class="nav-tech-row">
+                <div class="case-card">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                    Collector mode
+                  </h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    Find the exact cards missing from a wishlist. Compare eligible listings and build a plan that maximizes the number of desired cards purchased within a fixed budget.
+                  </p>
+                </div>
+                <div class="case-card">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                    Reseller mode
+                  </h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    Compare a potential purchase using the total acquisition cost, assumed resale price, selling fees and shipping. For an owned card, prepare an editable selling draft.
+                  </p>
+                </div>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  A running example
+                </h3>
+                <div class="example-quote">
+                  <span class="font-label text-label-sm text-light-secondary">Collector request</span>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    “I want Pikachu AR 173/165 and Charmander AR 168/165. My budget is ¥10,000 including shipping. Keep ¥1,000 unspent, and only consider cards in acceptable condition.”
+                  </p>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  The system must first understand the exact targets, look for candidates, confirm which listings match, and calculate whether it can buy both cards while retaining the reserve. If it cannot prove an offer is eligible, it should explain the missing information instead of silently guessing. 
+                </p>
+                <figure id="demo-overview" class="ps-demo">
+                  <img class="ps-demo-media" src="../assets/pokemon/dashboard.png" alt="Collector dashboard showing a two-card synthetic buying plan and its budget." loading="lazy">
+                  <figcaption>The collector dashboard plans for Pikachu and Charmander using synthetic demo offers: 6,600 for both cards, with 3,400 remaining from a 10,000 budget.</figcaption>
+                </figure>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                For later versions, a background watchlist is intended to refresh these searches and surface opportunities as they appear. The existing prototype demonstrates watchlist controls and synthetic alerts.
+              </p>
+            </section>
+            <section id="architecture" aria-labelledby="architecture-heading" class="flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-xl">
+              <h2 id="architecture-heading" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">
+                System Architecture
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                PokéScout turns a request into a decision and, when appropriate, a controlled action. Each stage produces structured information for the next: the target card, evidence from marketplaces, a feasible plan, and finally a recommendation or reviewed action.
+              </p>
+              <figure class="case-diagram" aria-label="PokéScout's five-stage vertical workflow: user input, card identification, market research, evaluation, and controlled action. The main agent and persistent storage support every stage.">
+                <div class="ps-journey">
+                  <div class="ps-journey-step">
+                    <div class="ps-journey-main">
+                      <h3 class="ps-journey-heading">
+                        <span class="ps-journey-number">1</span>User input
+                      </h3>
+                      <p class="ps-journey-desc">
+                        Upload a card photo or specify a target card. Choose whether to find, evaluate or sell a card, and enter your constraints.
+                      </p>
+                      <p class="ps-journey-tech">
+                        Next.js · React · FastAPI
+                      </p>
+                    </div>
+                    <div class="ps-journey-output">
+                      <strong>Example request</strong><span>Find Pikachu AR 173/165 and Charmander AR 168/165 within ¥10,000.</span>
+                    </div>
+                  </div>
+                  <div class="ps-journey-arrow" aria-hidden="true">
+                  </div>
+                  <div class="ps-journey-step">
+                    <div class="ps-journey-main">
+                      <h3 class="ps-journey-heading">
+                        <span class="ps-journey-number">2</span>Card identification
+                      </h3>
+                      <p class="ps-journey-desc">
+                        Read the card image, extract visible attributes and ask the user to confirm uncertain details. A text request can specify the exact card directly.
+                      </p>
+                      <p class="ps-journey-tech">
+                        Normalization agent · Gemini
+                      </p>
+                    </div>
+                    <div class="ps-journey-output">
+                      <strong>Structured card identity</strong><span>Name · set · printed card number · condition (if known). Confirmed owned cards are saved in the collection.</span>
+                    </div>
+                  </div>
+                  <div class="ps-journey-arrow" aria-hidden="true">
+                  </div>
+                  <div class="ps-journey-step">
+                    <div class="ps-journey-main">
+                      <h3 class="ps-journey-heading">
+                        <span class="ps-journey-number">3</span>Market research
+                      </h3>
+                      <p class="ps-journey-desc">
+                        Search Mercari and Rakuma, inspect listings, extract price, condition, shipping and availability, and retain source evidence.
+                      </p>
+                      <p class="ps-journey-tech">
+                        AgentField · Gemini · Tavily
+                      </p>
+                    </div>
+                    <div class="ps-journey-output">
+                      <strong>Comparable offers</strong><span>Pikachu: ¥4,200<br>Charmander: ¥2,400<br>Wrong printing: excluded</span>
+                    </div>
+                  </div>
+                  <div class="ps-journey-arrow" aria-hidden="true">
+                  </div>
+                  <div class="ps-journey-step">
+                    <div class="ps-journey-main">
+                      <h3 class="ps-journey-heading">
+                        <span class="ps-journey-number">4</span>Evaluation &amp; decision
+                      </h3>
+                      <p class="ps-journey-desc">
+                        Check offer eligibility and budget constraints; compare feasible combinations or calculate resale scenarios using deterministic logic.
+                      </p>
+                      <p class="ps-journey-tech">
+                        Python · Constrained optimization
+                      </p>
+                    </div>
+                    <div class="ps-journey-output">
+                      <strong>Selected plan</strong><span>2 matching cards · ¥6,600 total<br>¥3,400 remaining<br>Explain rejected alternatives.</span>
+                    </div>
+                  </div>
+                  <div class="ps-journey-arrow" aria-hidden="true">
+                  </div>
+                  <div class="ps-journey-step">
+                    <div class="ps-journey-main">
+                      <h3 class="ps-journey-heading">
+                        <span class="ps-journey-number">5</span>Action &amp; review
+                      </h3>
+                      <p class="ps-journey-desc">
+                        Return the recommendation, prepare a sale draft, or ask for explicit approval and recheck an order before execution.
+                      </p>
+                      <p class="ps-journey-tech">
+                        Trading logic · Playwright · Daytona
+                      </p>
+                    </div>
+                    <div class="ps-journey-output ps-journey-action">
+                      <div>
+                        <strong>Evaluate</strong><span>Return the report and plan.</span>
+                      </div>
+                      <div>
+                        <strong>Buy</strong><span>Approval → synthetic order → receipt.</span>
+                      </div>
+                      <div>
+                        <strong>Sell</strong><span>Prepare a listing draft for review.</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ps-journey-services" aria-label="Services shared across the workflow">
+                    <div class="ps-journey-service">
+                      <strong>Main agent · Python / FastAPI</strong><span>Coordinates all stages, resumes jobs and streams progress through SSE.</span>
+                    </div>
+                    <div class="ps-journey-service">
+                      <strong>Shared state · SQLite</strong><span>Stores the collection, research evidence, jobs, reservations and action state.</span>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                The diagram shows the purchase workflow as an illustrative example. The same components support evaluation and sale requests; not every request needs all five stages. Checkout is exercised against a synthetic marketplace fixture, and sale drafts are not published.
+              </p>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  How the components work together
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  <strong>Next.js / FastAPI:</strong> The frontend shows the collection, request, research results and progress. Its Python workspace sends requests through FastAPI. The CLI provides a separate entry point for the same main workflow.
+                </p>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  <strong>Normalization:</strong> Gemini extracts visible information from a card image; the user confirms it before it becomes part of the collection. SQLite stores the confirmed copy and its ownership information.
+                </p>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  <strong>Market research:</strong> A separate AgentField service uses Gemini to propose search queries and interpret listing content. Tavily retrieves sources, while the Python code restricts which tools may run and validates extracted facts.
+                </p>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  <strong>Decision and trading:</strong> Python uses the confirmed collection, user constraints and research observations to construct a purchase plan. Drafts and synthetic actions are handled separately; no LLM is given unrestricted permission to buy or publish listings.
+                </p>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  The orchestration code is not itself an autonomous LLM. The four roles in the project are the main coordinator, image recognition, market research and decision/trading logic. The UI can receive progress through server-sent events (SSE), while SQLite and retained artifacts keep the durable source of truth.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Detailed tech stack
+                </h3>
+                <div class="nav-tech-row">
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      Python · SQLite
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Application logic, normalization, offer validation, bounded optimization, job state and reservations.
+                    </p>
+                  </div>
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      FastAPI · Pydantic
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Typed backend requests, session-scoped resources, background jobs and SSE.
+                    </p>
+                  </div>
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      Next.js · React · TypeScript
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Collection and research workspace, interactive synthetic demo and typed interfaces; Zod and Tailwind.
+                    </p>
+                  </div>
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      Gemini · AgentField · Tavily
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Vision recognition, model-assisted research and source search/extraction.
+                    </p>
+                  </div>
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      Nosana · Qwen
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Hosted text-model integration in older research paths and optional sale suggestions.
+                    </p>
+                  </div>
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      Playwright · Daytona · Docker
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Separate browser fixture worker, isolated execution, and containerized tooling.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section id="implementation" aria-labelledby="implementation-heading" class="flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-xl">
+              <h2 id="implementation-heading" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">
+                Implementation
+              </h2>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  1. Build a structured collection from card photos
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  A collector may have many cards and may not remember the exact printing of every copy. Before searching for missing items or drafting a sale, the system needs a reliable representation of what the collector actually owns.
+                </p>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  The upload API checks image format and size, stores the upload, and computes an image hash. Gemini extracts the visible card attributes into a structured candidate instead of returning an unstructured description. The schema checks that the fields are consistent, for example whether the card is raw or graded.
+                </p>
+                <div class="nav-tech-row">
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      Identity fields
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Name, set, printed card number, language, variant and raw/slabbed presentation.
+                    </p>
+                  </div>
+                  <div class="case-card">
+                    <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                      Copy-specific fields
+                    </h4>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">
+                      Grader, grade, certificate, disclosed defects and uncertainties, when supported by the image.
+                    </p>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  The user reviews the candidate, corrects missing or incorrect fields, and explicitly confirms possession. Only then does the confirmed copy enter the collection. The system also records optional acquisition cost and sale permission. Re-uploading the same image is blocked for review, rather than silently adding another copy.
+                </p>
+                <div id="demo-identify" class="ps-demo">
+                  <figure>
+                    <img class="ps-demo-media" src="../assets/pokemon/card-read.png" alt="Collection workspace with a card photo upload and unavailable image identification." loading="lazy">
+                    <figcaption>The Python collection workspace accepts a card photo for identification and asks the user to review the result.</figcaption>
+                  </figure>
+                  <figure>
+                    <img class="ps-demo-media" src="../assets/pokemon/card-add.png" alt="Add an owned card form with manual card identity, acquisition cost, presentation and condition fields." loading="lazy">
+                    <figcaption>In the website demo, the collector selects the card identity manually and can record its acquisition cost, presentation and visible defects. The photo is a preview only.</figcaption>
+                  </figure>
+                </div>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  2. Search marketplaces and turn listings into comparable offers
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  With the collector’s target printings defined, the next task is to locate offers. The search service needs to handle Japanese listing titles, spelling differences and incomplete product descriptions without confusing one printing with another.
+                </p>
+                <figure class="case-diagram" aria-label="Overview of the research process">
+                  <div class="ps-flow">
+                    <div class="nav-arch-node ">
+                      <strong>Target cards</strong><span>Exact printing and requirements</span>
+                    </div>
+                    <span class="ps-arrow" aria-hidden="true">→</span>
+                    <div class="nav-arch-node ">
+                      <strong>Search</strong><span>Discover listing URLs</span>
+                    </div>
+                    <span class="ps-arrow" aria-hidden="true">→</span>
+                    <div class="nav-arch-node ">
+                      <strong>Inspect</strong><span>Read primary listing or extraction</span>
+                    </div>
+                    <span class="ps-arrow" aria-hidden="true">→</span>
+                    <div class="nav-arch-node ">
+                      <strong>Validate</strong><span>Match facts to evidence</span>
+                    </div>
+                  </div>
+                  <div class="ps-connector">
+                    <span aria-hidden="true">↓</span>
+                  </div>
+                  <div class="nav-arch-node ">
+                    <strong>Research report</strong><span>Candidate listings, sources, observed facts, missing fields and rejected evidence</span>
+                  </div>
+                </figure>
+                <div class="nav-detail-block">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                    Discover and inspect
+                  </h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    The main agent sends the target to the AgentField research service. Gemini proposes queries and can refine them if the first search does not return enough useful results. Tavily retrieves candidate URLs on allowed Mercari and Rakuma domains. The service attempts direct public-page inspection and can use Tavily extraction when direct inspection is unavailable.
+                  </p>
+                </div>
+                <div class="nav-detail-block">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                    Extract facts and check what the source supports
+                  </h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    The model turns listing content into fields such as printed card number, condition, asking price, shipping and availability. The Python validation layer requires matching source IDs and supporting quotations. A snippet, extracted page and directly inspected listing have different evidence levels; unsupported fields stay unknown. Timestamps are stored so an old observation is not mistaken for current stock.
+                  </p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    For the running example, a research report could contain:
+                  </p>
+                  <div class="nav-table-wrap">
+                    <table class="nav-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">
+                            Illustrative listing
+                          </th>
+                          <th scope="col">
+                            Observed information
+                          </th>
+                          <th scope="col">
+                            Result
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>
+                            Pikachu · ¥3,288
+                          </td>
+                          <td>
+                            Different printing or condition
+                          </td>
+                          <td>
+                            Rejected: not the requested card
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            Pikachu AR 173/165 · ¥4,200
+                          </td>
+                          <td>
+                            Exact match; shipping included
+                          </td>
+                          <td>
+                            Eligible once required facts are confirmed
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            Charmander AR 168/165 · ¥2,400
+                          </td>
+                          <td>
+                            Exact target at sample total cost
+                          </td>
+                          <td>
+                            Eligible once required facts are confirmed
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            Another matching listing
+                          </td>
+                          <td>
+                            Shipping or stock unknown
+                          </td>
+                          <td>
+                            Hold for clarification / refresh
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    These are illustrative offers from the pitch scenario and an example missing-data case, not live listings. The important outcome is that the research report retains the source and reason for every comparison; it does not return only the lowest advertised price.
+                  </p>
+                </div>
+                <div id="demo-research" class="ps-demo">
+                  <figure>
+                    <img class="ps-demo-media" src="../assets/pokemon/watchlist.png" alt="Demo watchlist containing Mew ex with an alert control." loading="lazy">
+                    <figcaption>The demo watchlist keeps a selected card and its reference price in view. Alerts are checked on refresh; background monitoring is not enabled.</figcaption>
+                  </figure>
+                </div>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  3. Decide which offers to include in the purchase plan
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  Once the research service has produced observations, the application still needs to decide which ones can be used. The model does not make this final selection. The Python adapter validates exact printing, condition, stock, timestamps, required costs and duplicates. It asks for clarification if material listing facts remain unknown.
+                </p>
+                <div class="nav-detail-block">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                    Define the available allowance
+                  </h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    The user’s total budget is not the same as the amount the planner may spend. It must keep the requested reserve and any money already reserved by another pending action. It also accounts for owned copies when the user requests only missing targets.
+                  </p>
+                  <div class="ps-equations">
+                    <div>
+                      <strong>Spendable amount</strong><code>budget − protected reserve − active reservations (minimum 0)</code>
+                    </div>
+                    <div>
+                      <strong>All-in offer cost</strong><code>item price + shipping + purchase fee</code>
+                    </div>
+                  </div>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    For the pitch example, the user has ¥10,000 and wants to keep ¥1,000. With no active reservations, at most ¥9,000 can be spent.
+                  </p>
+                </div>
+                <div class="nav-detail-block">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                    Choose a combination, not just the cheapest individual listing
+                  </h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    The planner enumerates subsets of the eligible single-card offers (up to 16). For each subset, it adds the all-in costs and counts how many requested units are fulfilled. It rejects any subset that exceeds the budget or requested quantity, and selects the subset fulfilling the most requested units. If two candidates fulfill the same number of units, it selects the lower total cost.
+                  </p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    This is a deterministic exhaustive search: at most 2<sup>16</sup> subsets, or 65,536. It finds the exact solution among the supplied eligible offers, not among every possible listing in the market.
+                  </p>
+                  <div class="ps-result-grid">
+                    <div class="nav-arch-node ">
+                      <strong>¥4,200</strong><span>Pikachu · selected</span>
+                    </div>
+                    <div class="nav-arch-node ">
+                      <strong>¥2,400</strong><span>Charmander · selected</span>
+                    </div>
+                    <div class="nav-arch-node ">
+                      <strong>¥6,600</strong><span>Total cost</span>
+                    </div>
+                    <div class="nav-arch-node ">
+                      <strong>¥3,400</strong><span>Money remaining</span>
+                    </div>
+                  </div>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    Both cards fit the ¥9,000 spendable allowance. The user can review which listings were selected, source evidence, excluded alternatives and the remaining balance.
+                  </p>
+                  
+                </div>
+               
+                <div id="demo-plan" class="ps-demo">
+                  <figure>
+                    <img class="ps-demo-media" src="../assets/pokemon/card-review.png" alt="Card review form for Pikachu with a budget and reserve." loading="lazy">
+                    <figcaption>Before calculating, the user reviews the exact card and quantity alongside a 10,000 budget and 1,000 reserve. This view shows user-supplied market data and disabled transactions.</figcaption>
+                  </figure>
+                  <figure>
+                    <img class="ps-demo-media" src="../assets/pokemon/market.png" alt="Demo lot analysis with Pikachu and Charmander selected and a hypothetical resale scenario." loading="lazy">
+                    <figcaption>A separate lot-analysis demo estimates a 1,510 net scenario for a 6,000 purchase, using synthetic reference prices, fees and shipping assumptions.</figcaption>
+                  </figure>
+                </div>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  4. Keep the workflow observable and require approval before an action
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  Image calls and external research can be slow, and a request can encounter missing information. Rather than keeping all progress in a chat response, the FastAPI backend creates persistent jobs. SQLite stores each job’s type, stage, revision, result and error. As stages finish, the backend sends progress events to the frontend using SSE; the user can also answer a specific clarification question.
+                </p>
+                <figure class="case-diagram" aria-label="Job progression">
+                  <div class="ps-flow">
+                    <div class="nav-arch-node ">
+                      <strong>Queued</strong><span>Task recorded</span>
+                    </div>
+                    <span class="ps-arrow" aria-hidden="true">→</span>
+                    <div class="nav-arch-node ">
+                      <strong>Running</strong><span>Current processing stage</span>
+                    </div>
+                    <span class="ps-arrow" aria-hidden="true">→</span>
+                    <div class="nav-arch-node ">
+                      <strong>Complete / failed</strong><span>Persisted result</span>
+                    </div>
+                  </div>
+                  <div class="ps-note">
+                    <strong>If facts are missing:</strong> running → awaiting input → queued. The job is resumed after the user supplies the required information.
+                  </div>
+                </figure>
+                <div class="nav-detail-block">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">
+                    Separate the recommendation from execution
+                  </h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    A purchase plan is advice from the planner, not permission to place an order. The action layer first creates a specific intent and reserves the budget and listing. The user authorizes that exact payload, and preflight rechecks material details before submission. A separate receipt lookup verifies whether the order was accepted.
+                  </p>
+                  <figure class="case-diagram" aria-label="Order lifecycle in the synthetic fixture">
+                    <div class="ps-flow">
+                      <div class="nav-arch-node ">
+                        <strong>Prepare</strong><span>Record intent and reserve</span>
+                      </div>
+                      <span class="ps-arrow" aria-hidden="true">→</span>
+                      <div class="nav-arch-node ">
+                        <strong>Authorize</strong><span>Bind exact payload</span>
+                      </div>
+                      <span class="ps-arrow" aria-hidden="true">→</span>
+                      <div class="nav-arch-node ">
+                        <strong>Submit</strong><span>Synthetic fixture order</span>
+                      </div>
+                      <span class="ps-arrow" aria-hidden="true">→</span>
+                      <div class="nav-arch-node ">
+                        <strong>Verify</strong><span>Independent receipt</span>
+                      </div>
+                    </div>
+                    <div class="ps-note">
+                      <strong>If the result is uncertain:</strong> keep the reservation, mark the intent unknown and reconcile it. Do not submit the same order again blindly.
+                    </div>
+                  </figure>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    A local HTTP marketplace fixture exercises this lifecycle; a separate Playwright worker demonstrates browser execution, with Daytona-based isolation. Actual marketplace checkout is not implemented.
+                  </p>
+                
+                </div>
+                <figure id="demo-execution" class="ps-demo">
+                  <img class="ps-demo-media" src="../assets/pokemon/agent-test.png" alt="Demo agent activity showing a completed Python planner run for two synthetic offers." loading="lazy">
+                  <figcaption>The demo activity stream records a completed Python planner run for two wishlist cards at 6,600. It shows synthetic planning activity, not a purchase or reconciliation.</figcaption>
+                </figure>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  5. Prepare a sale without inventing information
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  For a collector or reseller who wants to sell an owned card, the agent reads the confirmed copy from the collection. A template constructs the title and description from confirmed identity, condition, defects and a user-provided asking price. A protected or unowned copy is not eligible to draft for sale.
+                </p>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  If the user requests an optional Nosana/Qwen suggestion, that output is separate from the fact-preserving draft. The resulting content is review-only: missing shipping or photo details remain visible, and the system does not publish the listing.
+                </p>
+              </div>
+            </section>
+            <section id="evaluation" aria-labelledby="evaluation-heading" class="flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-xl">
+              <h2 id="evaluation-heading" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">
+                Evaluation &amp; Results
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                I evaluated the components separately because a convincing demo is not evidence that the entire system works reliably on live marketplaces. The three important questions were whether the software handles failure cases correctly, whether image recognition extracts the correct identity, and whether the research system can distinguish useful evidence from misleading results.
+              </p>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Software correctness and failure handling
+                </h3>
+                <div class="ps-result-grid">
+                  <div class="nav-arch-node ">
+                    <strong>136 / 136</strong><span>Root Python tests passed</span>
+                  </div>
+                  <div class="nav-arch-node ">
+                    <strong>76.275 s</strong><span>Observed suite runtime</span>
+                  </div>
+                  <div class="nav-arch-node ">
+                    <strong>14</strong><span>Recorded frontend tests</span>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  The repository review ran <code>python -m unittest discover -s tests -q</code> with Python 3.13. Tests exercised input validation, offer eligibility, budget calculations, session scopes, job persistence, synthetic authorizations, duplicate submissions and lost-response recovery. The 14 frontend tests are from a separate earlier integration run; they are not included in the 136-test count.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Image recognition
+                </h3>
+                <div class="nav-table-wrap">
+                  <table class="nav-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">
+                          Metric
+                        </th>
+                        <th scope="col">
+                          Result
+                        </th>
+                        <th scope="col">
+                          Scope
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          Provider responded
+                        </td>
+                        <td>
+                          9 / 10
+                        </td>
+                        <td>
+                          Ten clean public catalog images
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Strict full-identity matches
+                        </td>
+                        <td>
+                          6 / 10
+                        </td>
+                        <td>
+                          One model; includes failed request
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Median image-call duration
+                        </td>
+                        <td>
+                          11.978 s
+                        </td>
+                        <td>
+                          Same ten calls; not application latency
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Mean image-call duration
+                        </td>
+                        <td>
+                          14.387 s
+                        </td>
+                        <td>
+                          Same sample
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  The evaluation showed why the system needs confirmation: even clean images can yield missing set or variant information. It does not establish accuracy on user photographs or physical card authentication.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Marketplace evidence and planning
+                </h3>
+                <div class="nav-table-wrap">
+                  <table class="nav-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">
+                          Evaluation
+                        </th>
+                        <th scope="col">
+                          Observed result
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          Historical direct listing inspection
+                        </td>
+                        <td>
+                          4 Mercari listings inspected: one sold, three available; all rejected by the original near-mint filter.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Recorded AgentField research
+                        </td>
+                        <td>
+                          6 retained listings after 2 searches and 4 inspections; partial report with no qualifying verified offers.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Separate six-offer planner fixture
+                        </td>
+                        <td>
+                          A2 + B1 selected for ¥8,900, leaving ¥1,100 from ¥10,000. The ¥1,000 reserve is preserved.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          Synthetic transaction tests
+                        </td>
+                        <td>
+                          Receipt verification, duplicate prevention and reconciliation of simulated ambiguous outcomes.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  These runs illustrate different components and use different conditions. The ¥8,900 repository fixture is separate from the ¥6,600 pitch example. The current prototype does not establish customer adoption, actual market savings, real checkout, production monitoring or forecast accuracy.
+                </p>
+              </div>
+            </section>
+            <section id="decisions" aria-labelledby="decisions-heading" class="flex flex-col gap-gutter-md border-t border-light-outline-variant pt-gutter-xl">
+              <h2 id="decisions-heading" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">
+                Engineering Decisions
+              </h2>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Use models to interpret; use code to decide
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  Identifying an image or interpreting an unstructured Japanese listing is a task where a model is useful. Checking card numbers, adding prices and enforcing a reserve are operations with exact rules. Keeping these in Python makes the selection repeatable and inspectable, even if a model returns an inconsistent observation. This separation also lets the user adjust constraints without regenerating the entire decision.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Do not treat a listing as permanently true
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  Prices and stock are facts observed at a particular time. The research report records sources, timestamps and verification levels; the adapter defaults to a 15-minute freshness threshold and rejects unsupported or contradictory information. This reduces the risk of acting on old data, but cannot guarantee that an offer remains available. Continuous live watchlist refresh is a future extension.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Make slow, uncertain operations observable
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  An LLM request or marketplace search can fail independently of the overall job. By persisting job snapshots and exposing SSE activity, the user can see whether the system is searching, waiting for clarification or finished. A completed job can still return insufficient evidence. Bounded search, inspection and deadline settings control the amount of work without implying measured cost savings.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Protect actions from duplicate execution
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  The hardest failure is an ambiguous submission: a network request fails but the underlying action may already have succeeded. The synthetic ledger binds authorization to an exact intent, retains reservations, and verifies a receipt before retrying. The design tests recovery rather than assuming every timeout is safe to repeat.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Keep untrusted inputs and action privileges separate
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  External pages are data, not instructions for the agent. Schema checks, source validation, URL restrictions, session-scoped resources and typed confirmations limit how model output enters decisions. A separate Playwright worker can run browser tasks, with Daytona isolation. These are prototype safeguards, not a completed production security audit.
+                </p>
+              </div>
+              <div class="case-subsection">
+                <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">
+                  Accept a narrow optimizer in exchange for an exact result
+                </h3>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">
+                  Exhaustively checking at most 16 eligible offers keeps the selection logic simple and makes its objective explicit. The result is optimal only for the supplied eligible candidates. More extensive searches would require candidate reduction or a different algorithm, while preserving the same validity and budget guarantees.
+                </p>
+              </div>
+            </section>
+          </article>
+        </div>
+      </main>
+      <!-- Footer: Back to Selected Work & Next Project Navigation -->
+      <footer class="bg-light-surface-container-low border-t border-light-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-xl">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+          <a href="../index.html#projects" class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-light-on-surface hover:text-light-secondary transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back to selected work</span>
+          </a>
+          <a href="#top" class="inline-flex items-center gap-gutter-sm px-5 py-2.5 bg-light-surface-container-lowest border border-light-primary-container rounded-sm font-label text-label-lg text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+          <span data-design-text-token="label-lg">Back to top</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

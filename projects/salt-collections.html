@@ -1,0 +1,850 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Salt Collections — Hospitality Data &amp; AI Infrastructure | Ngan Huong Nguyen</title>
+  <meta name="author" content="Ngan Huong Nguyen">
+  <meta name="description" content="A technical case study of a staff-managed hospitality knowledge platform and property-aware guest-messaging agent by Ngan Huong Nguyen.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#1E1D1B',
+            'light-on-primary': '#F8F6F2',
+            'light-primary-container': '#1E1D1B',
+            'light-on-primary-container': '#F8F6F2',
+            'light-secondary': '#4A4640',
+            'light-on-secondary': '#F8F6F2',
+            'light-surface': '#F3EFEA',
+            'light-surface-container-lowest': '#F8F6F2',
+            'light-surface-container-low': '#EAE6E0',
+            'light-surface-container': '#D6D1CA',
+            'light-on-surface': '#1E1D1B',
+            'light-on-surface-variant': '#55524E',
+            'light-outline': '#8A847C',
+            'light-outline-variant': '#C4BEB5',
+          },
+          fontFamily: {
+            'display': ['"Poiret One"', 'sans-serif'],
+            'headline': ['"Poiret One"', 'sans-serif'],
+            'title': ['"DM Sans"', 'sans-serif'],
+            'body': ['"DM Sans"', 'sans-serif'],
+            'label': ['"DM Sans"', 'sans-serif'],
+            'mono': ['"IBM Plex Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-xl': ['56px', { lineHeight: '60px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.02em', fontWeight: '400' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'headline-sm': ['18px', { lineHeight: '22px', letterSpacing: '0.01em', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+            'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+            'stat-xl': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '600' }],
+            'stat-xl-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          borderRadius: {
+            'none': '0px',
+            'sm': '2px',
+            'DEFAULT': '4px',
+            'full': '9999px',
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Poiret+One&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    /* Section titles: title case and genuine bold weight. */
+    .case-section-title {
+      font-family: "DM Sans", sans-serif;
+      font-weight: 700 !important;
+      text-transform: none;
+    }
+    article section[id] { scroll-margin-top: 6rem; }
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .architecture-map { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .diagram-lane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .diagram-caption { font: 600 13px/1.4 "DM Sans", sans-serif; color: #4A4640; }
+    .flow-row { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; min-width: 0; }
+    .flow-node { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #8A847C; padding: 12px 8px; background: #EAE6E0; text-align: center; min-width: 0; overflow-wrap: anywhere; }
+    .flow-node strong { font: 600 13px/1.35 "DM Sans", sans-serif; color: #1E1D1B; }
+    .flow-node span { font: 400 12px/1.4 "DM Sans", sans-serif; color: #55524E; }
+    .shared-store { background: #F8F6F2; border: 1.5px solid #1E1D1B; padding: 16px 10px; }
+    .flow-arrow { align-self: center; flex: 0 0 17px; position: relative; height: 1px; background: #8A847C; }
+    .flow-arrow::after { content: ""; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid #8A847C; border-right: 1px solid #8A847C; transform: rotate(45deg); }
+    .diagram-connector { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #55524E; font: 400 12px/1.4 "DM Sans", sans-serif; text-align: center; }
+    .outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    article table { min-width: 440px; }
+    article, article section, article figure { min-width: 0; overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      .flow-row { flex-direction: column; }
+      .flow-arrow { flex: 0 0 15px; width: 1px; }
+      .flow-arrow::after { right: -2.5px; top: auto; bottom: 0; transform: rotate(135deg); }
+      .outcome-grid { grid-template-columns: 1fr; }
+      article section[id] { scroll-margin-top: 8rem; }
+    }
+
+    /* Expandable public-facing examples and responsive case-study diagrams. */
+    .case-subsection { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding-top: 6px; }
+    .case-subsection + .case-subsection { border-top: 1px solid #C4BEB5; padding-top: 20px; margin-top: 4px; }
+    .pipeline-timeline { list-style: none; counter-reset: pipeline-step; margin: 4px 0 0; padding: 0; }
+    .pipeline-step { position: relative; display: flex; flex-direction: column; gap: 12px; margin-left: 15px; padding: 0 0 28px 32px; border-left: 1px solid #C4BEB5; counter-increment: pipeline-step; min-width: 0; }
+    .pipeline-step:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .pipeline-step::before { content: counter(pipeline-step); position: absolute; top: 0; left: -15px; width: 29px; height: 29px; display: flex; align-items: center; justify-content: center; border: 1px solid #8A847C; border-radius: 50%; background: #F8F6F2; color: #1E1D1B; font: 600 13px/1 "DM Sans", sans-serif; }
+    .pipeline-step h4 { min-height: 29px; display: flex; align-items: center; }
+
+    .case-example { border: 1px solid #C4BEB5; background: #F8F6F2; }
+    .case-example summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; padding: 12px 15px; list-style: none; font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 600; line-height: 1.5; color: #1E1D1B; transition: background .15s; }
+    .case-example summary::marker { content: ""; }
+    .case-example summary::after { content: "+"; font: 400 21px/1 "DM Sans", sans-serif; flex: 0 0 auto; }
+    .case-example[open] summary::after { content: "−"; }
+    .case-example[open] summary { border-bottom: 1px solid #C4BEB5; }
+    .case-example summary:hover, .case-example summary:focus-visible { background: #EAE6E0; }
+    .case-example summary:focus-visible { outline: 2px solid #1E1D1B; outline-offset: 2px; }
+    .example-content { display: flex; flex-direction: column; gap: 12px; padding: 15px; min-width: 0; }
+    .example-quote { padding: 12px; background: #EAE6E0; border-left: 2px solid #8A847C; display: flex; flex-direction: column; gap: 5px; }
+    .case-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .case-card { display: flex; flex-direction: column; gap: 5px; background: #F8F6F2; border: 1px solid #C4BEB5; padding: 12px; min-width: 0; }
+    .case-card-grid .case-example { margin-top: auto; }
+    .case-list > li { position: relative; padding-left: 1.1em; }
+    .case-list > li::before { content: "\2022"; position: absolute; left: 0; color: #8A847C; }
+    .overview-grid { display: grid; grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr); align-items: stretch; gap: 4px; min-width: 0; }
+    .overview-link { align-self: center; justify-self: center; color: #55524E; font: 500 19px/1 'DM Sans',sans-serif; }
+    .overview-grid .flow-node { min-height: 80px; }
+    .overview-grid .shared-store { padding: 12px 6px; }
+    .overview-ai { grid-column: 3; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .overview-ai .flow-node { min-height: 58px; }
+    .outline-node { background: #F8F6F2; }
+    .vertical-link { display: none; }
+    .results-comparison, .case-before-after { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+    .results-comparison { border-top: 1px solid #C4BEB5; border-bottom: 1px solid #C4BEB5; padding: 20px 0; }
+    .result-metric { display: flex; flex-direction: column; gap: 6px; }
+    .result-metric + .result-metric { border-left: 1px solid #C4BEB5; padding-left: 16px; }
+    @media (max-width: 640px) {
+      .case-card-grid, .case-before-after { grid-template-columns: 1fr; }
+      .overview-grid { grid-template-columns: 1fr; gap: 5px; }
+      .overview-grid .flow-node { min-height: 0; }
+      .overview-ai { grid-column: 1; margin-top: 8px; padding-top: 12px; border-top: 1px solid #C4BEB5; }
+      .overview-ai .diagram-connector span:first-child { display: none; }
+      .overview-ai .diagram-connector span:last-child { font-size: 0; }
+      .overview-ai .diagram-connector span:last-child::after { content: "Separate integration: Chatbot ↔ OpenAI API"; font-size: 12px; }
+      .horizontal-link { display: none; } .vertical-link { display: inline; }
+      .result-metric + .result-metric { padding-left: 10px; }
+      .results-comparison { gap: 10px; }
+      .example-content { padding: 12px; }
+    }
+
+
+    /* Architecture: explicit flow, readable component blocks and labeled return paths. */
+    .case-diagram {
+      --map-line: #8A847C;
+      --map-border: #C4BEB5;
+      --map-bg: #F8F6F2;
+      border: 1px solid var(--map-border);
+      padding: 18px;
+      background: var(--map-bg);
+      min-width: 0;
+      overflow: hidden;
+      font-family: "DM Sans", sans-serif;
+    }
+    .map-overview-desktop {
+      display: grid;
+      grid-template-columns: minmax(0,.92fr) 23px minmax(0,.8fr) 59px minmax(0,1.45fr) 28px minmax(0,1.18fr);
+      grid-template-rows: auto 42px auto 48px auto;
+      align-items: center;
+      gap: 0;
+      min-width: 0;
+    }
+    .map-box {
+      box-sizing: border-box;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #F8F6F2;
+      border: 1px solid #C4BEB5;
+      border-radius: 4px;
+      padding: 11px 10px;
+      color: #1E1D1B;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+    .map-box strong { font-weight: 700; font-size: 15px; line-height: 1.35; }
+    .map-tech { color: #4A4640; font-weight: 500; }
+    .map-text { color: #55524E; }
+    .map-channels { list-style: none; padding: 0; margin: 1px 0 0; display: grid; gap: 3px; color: #4A4640; }
+    .map-channels li { padding: 2px 0; border-top: 1px solid #EAE6E0; }
+    .map-engine { background: #EAE6E0; border: 1.5px solid #8A847C; padding: 11px; }
+    .map-engine-stages { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+    .map-engine-stages div { border: 1px solid #C4BEB5; border-radius: 3px; background: #F8F6F2; padding: 7px 6px; color: #1E1D1B; font-size: 13px; line-height: 1.35; }
+    .map-db, .map-dashboard { background: #F3EFEA; }
+    .map-api { grid-column: 5; grid-row: 1; }
+    .map-api-edge { grid-column: 5; grid-row: 2; }
+    .map-guest { grid-column: 1; grid-row: 3; }
+    .map-guest-edge { grid-column: 2; grid-row: 3; }
+    .map-hostex { grid-column: 3; grid-row: 3; }
+    .map-host-engine { grid-column: 4; grid-row: 3; display: flex; flex-direction: column; gap: 12px; }
+    .map-overview-desktop > .map-engine { grid-column: 5; grid-row: 3; }
+    .map-db-edge { grid-column: 6; grid-row: 3; }
+    .map-db { grid-column: 7; grid-row: 3; }
+    .map-review-edge { grid-column: 5; grid-row: 4; }
+    .map-publish-edge { grid-column: 7; grid-row: 4; }
+    .map-manual-edge { grid-column: 3; grid-row: 4; }
+    .map-manual-elbow { grid-column: 3 / 5; grid-row: 5; }
+    .map-staff { grid-column: 5; grid-row: 5; }
+    .map-staff-dashboard { grid-column: 6; grid-row: 5; }
+    .map-dashboard { grid-column: 7; grid-row: 5; }
+    .map-link { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #55524E; font-size: 11px; font-weight: 600; line-height: 1.2; }
+    .map-link i { width: 100%; height: 1.5px; background: var(--map-line); display: block; position: relative; }
+    .map-link i::after, .map-link.two-way i::before, .map-link.reverse i::before {
+      content: ""; position: absolute; top: 50%; width: 0; height: 0;
+      border-top: 4px solid transparent; border-bottom: 4px solid transparent; transform: translateY(-50%);
+    }
+    .map-link i::after { right: 0; border-left: 7px solid var(--map-line); }
+    .map-link.two-way i::before, .map-link.reverse i::before { left: 0; border-right: 7px solid var(--map-line); }
+    .map-link.reverse i::after { display: none; }
+    .map-vertical { min-height: 40px; height: 100%; position: relative; color: #55524E; display: flex; align-items: center; justify-content: center; font: 600 12px/1.3 "DM Sans", sans-serif; }
+    .map-vertical i { height: 100%; width: 1.5px; display: block; background: var(--map-line); position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+    .map-vertical i::after, .map-vertical.bidirectional i::before, .map-vertical.up i::before {
+      content: ""; width: 0; height: 0; left: 50%; position: absolute;
+      border-left: 4px solid transparent; border-right: 4px solid transparent; transform: translateX(-50%);
+    }
+    .map-vertical i::after { bottom: 0; border-top: 7px solid var(--map-line); }
+    .map-vertical.bidirectional i::before, .map-vertical.up i::before { top: 0; border-bottom: 7px solid var(--map-line); }
+    .map-vertical.up i::after { display: none; }
+    .map-vertical span { position: relative; background: #F8F6F2; margin-left: 64px; padding: 1px 3px; }
+    .map-manual-elbow { height: 100%; min-height: 70px; position: relative; }
+    .map-manual-elbow i { position: absolute; box-sizing: border-box; top: 0; left: calc((100% - 59px) / 2); height: 50%; right: 0; border-left: 1.5px solid var(--map-line); border-bottom: 1.5px solid var(--map-line); }
+    .map-manual-elbow span { position: absolute; left: calc((100% - 59px) / 2 + 5px); bottom: calc(50% + 5px); font: 600 11px/1.2 "DM Sans",sans-serif; color: #55524E; }
+    .map-overview-mobile { display: none; }
+    .map-pipeline { --arrow-width: 24px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr) var(--arrow-width)) minmax(0,1fr); align-items: stretch; }
+    .map-stage { background: #EAE6E0; justify-content: center; text-align: center; padding: 13px 8px; min-height: 100px; }
+    .map-stage strong { font-size: 15px; }
+    .map-routing-bridge { height: 30px; position: relative; }
+    .map-routing-bridge i { position: absolute; width: calc(37.5% + 9px); right: calc(12.5% - 9px); height: 50%; top: 0; border-right: 1.5px solid var(--map-line); border-bottom: 1.5px solid var(--map-line); }
+    .map-routing-bridge::after { content: ""; position: absolute; left: 50%; top: 50%; bottom: 0; width: 1.5px; background: var(--map-line); }
+    .map-outcome-bus { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); height: 22px; gap: 10px; }
+    .map-outcome-bus::before { content: ""; position: absolute; left: calc((100% - 20px) / 6); right: calc((100% - 20px) / 6); top: 0; height: 1.5px; background: var(--map-line); }
+    .map-outcome-bus i { position: relative; background: var(--map-line); width: 1.5px; height: 100%; justify-self: center; }
+    .map-outcome-bus i::after { content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); border-top: 7px solid var(--map-line); border-left: 4px solid transparent; border-right: 4px solid transparent; }
+    .map-outcome-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .map-result { background: #F3EFEA; text-align: center; justify-content: center; min-height: 78px; }
+    .guest-engine-diagram .map-pipeline { grid-template-columns: 1fr; }
+    .guest-engine-diagram .map-pipeline .map-link { height: 28px; }
+    .guest-engine-diagram .map-pipeline .map-link i { transform: rotate(90deg); width: 28px; }
+    .guest-engine-diagram .map-stage { min-height: auto; }
+    .guest-engine-diagram .map-routing-bridge { height: 22px; }
+    .guest-engine-diagram .map-routing-bridge i { display: none; }
+    .guest-engine-diagram .map-routing-bridge::after { top: 0; }
+    @media (max-width: 760px) {
+      .case-diagram { padding: 14px; }
+      .map-overview-desktop { display: none; }
+      .map-overview-mobile { display: flex; flex-direction: column; }
+      .map-overview-mobile .map-box { text-align: center; }
+      .map-overview-mobile .map-vertical { min-height: 36px; height: 36px; }
+      .map-overview-mobile .map-box.map-engine { background: #EAE6E0; }
+      .map-mobile-dependencies, .map-mobile-staff { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+      .map-mobile-staff { border-top: 1px solid #C4BEB5; margin-top: 12px; padding-top: 3px; }
+      .map-mobile-return { padding-top: 12px; font-size: 13px; text-align: center; color: #4A4640; line-height: 1.5; }
+      .map-pipeline { grid-template-columns: 1fr; }
+      .map-pipeline .map-link { height: 28px; }
+      .map-pipeline .map-link i { transform: rotate(90deg); width: 28px; }
+      .map-pipeline .map-stage { min-height: auto; }
+      .map-routing-bridge { height: 22px; }
+      .map-routing-bridge i { display: none; }
+      .map-routing-bridge::after { top: 0; }
+      .map-outcome-grid { gap: 5px; }
+      .map-outcome-bus { gap: 5px; }
+      .map-outcome-bus::before { left: calc((100% - 10px)/6); right: calc((100% - 10px)/6); }
+      .map-result { padding: 8px 5px; font-size: 12px; }
+      .map-result strong { font-size: 13px; }
+    }
+
+
+    .map-overview-desktop .map-tall-cell { align-self: stretch; display: grid; grid-template-rows: 1fr auto 1fr; min-width: 0; background: transparent; }
+    .map-tall-cell > .map-box { grid-row: 2; }
+    .map-tall-cell > i { grid-row: 3; width: 1.5px; height: 100%; justify-self: center; background: var(--map-line); position: relative; }
+    .map-tall-cell > i::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border-bottom: 7px solid var(--map-line); border-left: 4px solid transparent; border-right: 4px solid transparent; }
+    .map-db-fill { background: #F3EFEA; }
+    .map-overview-desktop .map-manual-edge i::before, .map-overview-desktop .map-publish-edge i::before { display: none; }
+    .map-overview-desktop .map-staff, .map-overview-desktop .map-dashboard { align-self: stretch; justify-content: center; }
+    .map-overview-desktop > .map-engine { align-self: stretch; justify-content: center; }
+    .map-link, .map-manual-elbow span { font-size: 12px; }
+    @media (max-width: 760px) {
+      .map-mobile-staff .map-vertical i { display: none; }
+      .map-mobile-staff .map-vertical span { margin-left: 0; font-size: 12px; }
+    }
+
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] w-full flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Matches Portfolio Navigation + Back to Portfolio Link) -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../index.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary hover:text-light-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Back to portfolio</span>
+          </a>
+          <span class="text-light-outline-variant" aria-hidden="true">|</span>
+          <a href="../index.html" class="font-headline text-headline-sm text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="headline-sm"><strong>Ngan Huong Nguyen</strong></span>
+          </a>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-xs">
+          <a href="../index.html#about" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">About</span>
+          </a>
+          <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+          <a href="../index.html#experience" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">Experience</span>
+          </a>
+          <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+          <a href="../index.html#projects" class="font-label text-label-md text-light-on-surface underline underline-offset-4">
+            <span data-design-text-token="label-md">Projects</span>
+          </a>
+          <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+          <a href="../index.html#skills" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">Skills</span>
+          </a>
+          <span class="text-light-outline-variant font-label text-label-md" aria-hidden="true">·</span>
+          <a href="../index.html#contact" class="font-label text-label-md text-light-on-surface hover:text-light-secondary transition-colors">
+            <span data-design-text-token="label-md">Contact</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1 w-full bg-light-surface-container-lowest">
+
+      <!-- 1. ABOVE-THE-FOLD: PROJECT OVERVIEW + TL;DR + KEY STATISTICS -->
+      <section aria-labelledby="project-title" class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-xl">
+        <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">
+
+          <!-- Two-Column Overview + TL;DR -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+            <!-- Left: Project Overview -->
+            <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+              <h1 id="project-title" data-design-text-token="display-xl" class="font-display text-display-xl-mobile md:text-display-xl uppercase text-light-on-surface text-balance">
+                THE SALT COLLECTIONS
+              </h1>
+              <p class="font-title text-title-md font-semibold text-light-on-surface">Software and AI Engineering Intern</p>
+
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+                The Salt Collections is a hospitality company managing over 40 properties. To reduce the operational burden of answering hundreds of daily guest inquiries, we built two connected applications: a centralized knowledge management platform and an AI guest-messaging agent.
+              </p>
+
+              <!-- Repository / Demo Links -->
+              <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                <a href="#implementation" class="inline-flex items-center gap-gutter-sm px-5 py-2 bg-light-primary-container text-light-on-primary-container border border-light-primary-container rounded-sm font-label text-label-md hover:opacity-90 transition-opacity">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Explore implementation</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                </a>
+                <a href="#evaluation" class="inline-flex items-center gap-gutter-sm px-5 py-2 bg-light-surface-container-lowest text-light-on-surface border border-light-primary-container rounded-sm font-label text-label-md hover:bg-light-surface-container-low transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Evaluation &amp; results</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">assessment</span>
+                </a>
+                <a href="#architecture" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface underline underline-offset-4 hover:text-light-secondary transition-colors">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">View architecture</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right: TL;DR Summary -->
+            <aside aria-labelledby="tldr-heading" class="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+                <h2 id="tldr-heading" data-design-text-token="headline-sm" class="case-section-title font-title text-headline-sm font-bold text-light-on-surface">
+                  tl;dr
+                </h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Executive Summary</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm">
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="text-light-on-surface font-body text-body-sm mt-0.5" aria-hidden="true">—</span>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                    <strong>Centralized Database & Management Dashboard:</strong> Built a React dashboard and FastAPI backend using Supabase and PostgreSQL, allowing staff to onboard new properties and update information.
+                  </p>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="text-light-on-surface font-body text-body-sm mt-0.5" aria-hidden="true">—</span>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                    <strong>Guest-messaging agent:</strong> Combined intent classification, pgvector-based retrieval, and multi-turn workflows to provide property-specific answers, collect missing information, or escalate requests to staff.
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="text-light-on-surface font-body text-body-sm mt-0.5" aria-hidden="true">—</span>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                    <strong>Reliability:</strong> Tested intent classification, retrieval, response quality, and escalation on 100+ real guest conversations. Automated responses for 80% of eligible inquiries while preserving human review for ambiguous or sensitive cases.
+                  </p>
+                </li>
+              </ul>
+            </aside>
+
+          </div>
+
+          <!-- Key Statistics Row -->
+          <div class="border-t border-light-outline-variant pt-gutter-lg grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">40+</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Properties gathered information from</span>
+            </div>
+            <div class="flex flex-col gap-1 border-l border-light-outline-variant pl-gutter-md">
+              <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">5,000+</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Historical guest messages analyzed</span>
+            </div>
+            <div class="flex flex-col gap-1 lg:border-l border-light-outline-variant lg:pl-gutter-md">
+              <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">100+</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Real conversations used in testing</span>
+            </div>
+            <div class="flex flex-col gap-1 border-l border-light-outline-variant pl-gutter-md">
+              <span data-design-text-token="stat-xl" class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">80%</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">Eligible guest inquiries automated</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 2. TWO-COLUMN TECHNICAL ARTICLE LAYOUT -->
+      <div class="max-w-7xl mx-auto px-gutter-lg md:px-gutter-xl py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Column: Narrow Sticky Table of Contents -->
+        <aside aria-label="Table of contents" class="lg:col-span-3 lg:sticky lg:top-24 flex flex-col gap-gutter-md border-b lg:border-b-0 lg:border-r border-light-outline-variant pb-gutter-md lg:pb-0 lg:pr-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Contents</span>
+          </div>
+          <nav class="flex flex-row flex-wrap lg:flex-col gap-gutter-sm">
+            <a href="#problem" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Problem Description</span></a>
+            <a href="#architecture" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">System Architecture</span></a>
+            <a href="#implementation" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Implementation</span></a>
+            <a href="#evaluation" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Results</span></a>
+            <a href="#decisions" class="font-label text-label-md text-light-on-surface hover:text-light-secondary py-1 border-b border-transparent hover:border-light-outline-variant transition-colors"><span data-design-text-token="label-md">Engineering Decisions</span></a>
+          </nav>
+        </aside>
+
+        <!-- Right Column: Wide Reading Area (Comfortable Reading Width + Thin Horizontal Separators) -->
+        <article class="lg:col-span-9 flex flex-col gap-gutter-xl max-w-3xl min-w-0">
+          <section id="problem" aria-labelledby="problem-heading" class="flex flex-col gap-gutter-md">
+            <h2 id="problem-heading" data-design-text-token="display-lg" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">Problem Description</h2>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">Before the agent, The Salt Collections’ staff answered roughly <strong>300–400 guest messages every day</strong> by hand. Many were variations of the same questions: check-in times, parking, swimming pools, spa facilities or breakfast recommendations. But a familiar question did not necessarily have a familiar answer.</p>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">The company managed more than 40 properties. Operational information was scattered across spreadsheets, Airbnb and other online travel agencies, the company’s website and booking tools. Staff had to remember both <em>what</em> the answer was and <em>where</em> to find it. New employees often needed to ask a manager, slowing down responses and interrupting other work.</p>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">The challenge was therefore twofold: <strong>make property knowledge easy to find and maintain, then automate only the inquiries that can be handled reliably.</strong> A chatbot without a reliable source of information would simply inherit the original problem.</p>
+            <details class="case-example">
+              <summary><span>View example: a routine guest question before automation</span></summary>
+              <div class="example-content">
+                <div class="example-quote"><span class="font-label text-label-sm text-light-secondary">Guest</span>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">“Hi, what time can we check in? Is parking available, and can we use the pool?”</p>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface text-pretty">A staff member first identifies the booking and property, then searches its listing and reference documents for each answer. If a fact is missing or inconsistent, they ask a manager before replying. Even routine inquiries create repeated lookup work.</p>
+              </div>
+            </details>
+          </section>
+          <section id="architecture" aria-labelledby="architecture-heading" class="border-t border-light-outline-variant pt-gutter-xl flex flex-col gap-gutter-md">
+            <h2 id="architecture-heading" data-design-text-token="display-lg" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">System Architecture</h2>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">We separated the solution into two applications connected by a shared database: a guest-messaging engine that handles conversations, and a staff dashboard that manages the knowledge and rules the engine relies on.</p>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Overall architecture</h3>
+              <figure class="case-diagram" aria-label="Guest channels connect to Hostex and the chatbot engine. The engine uses OpenAI and Supabase. Staff review messages and publish updates from the internal dashboard.">
+                <div class="map-overview-desktop">
+                  <div class="map-box map-api"><strong>OpenAI API</strong><span class="map-text">Chat &amp; embeddings</span></div>
+                  <div class="map-vertical map-api-edge bidirectional" aria-hidden="true"><i></i></div>
+                  <div class="map-box map-guest"><strong>Guest channels</strong>
+                    <ul class="map-channels">
+                      <li>Airbnb</li>
+                      <li>Booking.com</li>
+                      <li>Agoda</li>
+                      <li>Traveloka</li>
+                      <li>Trip.com</li>
+                      <li>Other channels</li>
+                    </ul>
+                  </div>
+                  <div class="map-link map-guest-edge two-way" aria-hidden="true"><i></i></div>
+                  <div class="map-tall-cell map-hostex">
+                    <div class="map-box"><strong>Hostex</strong><span class="map-text">Unified inbox</span></div>
+                  <i aria-hidden="true"></i></div>
+                  <div class="map-host-engine" aria-hidden="true">
+                    <div class="map-link"><span>Webhook</span><i></i></div>
+                    <div class="map-link reverse"><i></i><span>Reply</span></div>
+                  </div>
+                  <div class="map-box map-engine"><strong>Chatbot engine</strong><span class="map-tech">FastAPI · Python</span>
+                    <div class="map-engine-stages">
+                      <div>Message ingestion</div>
+                      <div>Intent classification</div>
+                      <div>Retrieval &amp; workflows</div>
+                      <div>Response validation</div>
+                    </div>
+                  </div>
+                  <div class="map-link map-db-edge two-way" aria-hidden="true"><i></i></div>
+                  <div class="map-tall-cell map-db">
+                    <div class="map-box map-db-fill"><strong>Supabase</strong><span class="map-tech">PostgreSQL · pgvector</span><span class="map-text">Knowledge &amp; conversation state</span></div>
+                  <i aria-hidden="true"></i></div>
+                  <div class="map-vertical map-review-edge down" aria-hidden="true"><i></i><span>Review</span></div>
+                  <div class="map-vertical map-publish-edge up" aria-hidden="true"><i></i><span>Publish</span></div>
+                  <div class="map-vertical map-manual-edge up" aria-hidden="true"><i></i></div>
+                  <div class="map-manual-elbow" aria-hidden="true"><i></i><span>Manual reply</span></div>
+                  <div class="map-box map-staff"><strong>Staff</strong><span class="map-text">Review &amp; manual replies</span></div>
+                  <div class="map-link map-staff-dashboard " aria-hidden="true"><i></i></div>
+                  <div class="map-box map-dashboard"><strong>Internal dashboard</strong><span class="map-tech">React · FastAPI</span><span class="map-text">Edit &amp; publish knowledge</span></div>
+                </div>
+                <div class="map-overview-mobile">
+                  <div class="map-box "><strong>Guest channels</strong><span class="map-text">Airbnb · Booking.com · Agoda · Travelocity · Trip.com · Other channels</span></div>
+                  <div class="map-vertical  bidirectional" aria-hidden="true"><i></i></div>
+                  <div class="map-box "><strong>Hostex</strong><span class="map-text">Unified inbox</span></div>
+                  <div class="map-vertical  bidirectional" aria-hidden="true"><i></i><span>Webhook / reply</span></div>
+                  <div class="map-box map-engine"><strong>Chatbot engine</strong><span class="map-tech">FastAPI · Python</span>
+                    <div class="map-engine-stages">
+                      <div>Message ingestion</div>
+                      <div>Intent classification</div>
+                      <div>Retrieval &amp; workflows</div>
+                      <div>Response validation</div>
+                    </div>
+                  </div>
+                  <div class="map-mobile-dependencies">
+                    <div>
+                      <div class="map-vertical  bidirectional" aria-hidden="true"><i></i></div>
+                      <div class="map-box "><strong>OpenAI API</strong><span class="map-text">Chat &amp; embeddings</span></div>
+                    </div>
+                    <div>
+                      <div class="map-vertical  bidirectional" aria-hidden="true"><i></i></div>
+                      <div class="map-box "><strong>Supabase</strong><span class="map-tech">PostgreSQL · pgvector</span><span class="map-text">Knowledge &amp; conversation state</span></div>
+                    </div>
+                  </div>
+                  <div class="map-mobile-staff">
+                    <div>
+                      <div class="map-vertical  down" aria-hidden="true"><i></i><span>Chatbot → Staff</span></div>
+                      <div class="map-box "><strong>Staff</strong><span class="map-text">Review &amp; manual replies</span></div>
+                    </div>
+                    <div>
+                      <div class="map-vertical  up" aria-hidden="true"><i></i><span>Dashboard → Supabase</span></div>
+                      <div class="map-box "><strong>Internal dashboard</strong><span class="map-tech">React · FastAPI</span><span class="map-text">Edit &amp; publish knowledge</span></div>
+                    </div>
+                  </div>
+                  <div class="map-mobile-return">Staff → Hostex (manual reply) · Staff → Dashboard (knowledge updates)</div>
+                </div>
+              </figure>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">Hostex consolidates guest conversations and supplies the property and reservation context. Supabase stores the operational knowledge and conversation state. The chatbot calls the OpenAI-compatible API for language processing and uses published PostgreSQL records to decide what information it can provide. Staff update those records through a separate internal platform.</p>
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Guest-messaging engine</h3>
+              <figure class="case-diagram guest-engine-diagram" aria-label="Guest-messaging engine processing stages and three possible outcomes.">
+                <div class="map-pipeline" role="group" aria-label="Agent pipeline">
+                  <div class="map-box map-stage"><strong>Receive &amp; collect</strong><span class="map-text">Hostex webhooks</span></div>
+                  <div class="map-link  " aria-hidden="true"><i></i></div>
+                  <div class="map-box map-stage"><strong>Split &amp; classify</strong><span class="map-text">Questions &amp; requests</span></div>
+                  <div class="map-link  " aria-hidden="true"><i></i></div>
+                  <div class="map-box map-stage"><strong>Retrieve &amp; decide</strong><span class="map-text">Knowledge &amp; policy</span></div>
+                  <div class="map-link  " aria-hidden="true"><i></i></div>
+                  <div class="map-box map-stage"><strong>Compose &amp; validate</strong><span class="map-text">Grounding &amp; coverage</span></div>
+                </div>
+                <div class="map-routing-bridge" aria-hidden="true"><i></i></div>
+                <div class="map-outcome-bus" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="map-outcome-grid">
+                  <div class="map-box map-result"><strong>Automatic reply</strong><span class="map-text">Send eligible answers</span></div>
+                  <div class="map-box map-result"><strong>Follow-up</strong><span class="map-text">Collect missing details</span></div>
+                  <div class="map-box map-result"><strong>Staff review</strong><span class="map-text">Draft &amp; notify</span></div>
+                </div>
+              </figure>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">The engine combines task-specific model calls with deterministic application logic. It decomposes guest turns, retrieves relevant information with pgvector, validates the intended meaning, manages multi-turn requests, and checks outgoing responses before dispatch or handoff.</p>
+              <p class="font-body text-body-md text-light-secondary border-l border-light-outline-variant pl-gutter-sm"><strong class="text-light-on-surface">Tech stack:</strong> Python · FastAPI · Pydantic · asyncpg · OpenAI models / embeddings · Hostex API</p>
+           
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Internal management dashboard</h3>
+              <figure class="case-diagram" aria-label="Staff edit knowledge, save a draft, publish validated changes, and the agent reads the published records.">
+                <div class="map-pipeline" role="group" aria-label="Staff knowledge publication pipeline">
+                  <div class="map-box map-stage"><strong>Edit knowledge</strong><span class="map-text">Properties &amp; FAQs</span></div>
+                  <div class="map-link  " aria-hidden="true"><i></i></div>
+                  <div class="map-box map-stage"><strong>Save draft</strong><span class="map-text">Validation &amp; versions</span></div>
+                  <div class="map-link  " aria-hidden="true"><i></i></div>
+                  <div class="map-box map-stage"><strong>Prepare &amp; publish</strong><span class="map-text">Embedding readiness</span></div>
+                  <div class="map-link  " aria-hidden="true"><i></i></div>
+                  <div class="map-box map-stage"><strong>Agent reads</strong><span class="map-text">Published knowledge</span></div>
+                </div>
+              </figure>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">The dashboard gives non-technical staff a structured way to manage property information, listing FAQs, reusable answer templates, request workflows, and alternative question phrasings. Editing and publication are separated so that incomplete changes or outdated embeddings do not silently overwrite the knowledge the agent uses.</p>
+              <p class="font-body text-body-md text-light-secondary border-l border-light-outline-variant pl-gutter-sm"><strong class="text-light-on-surface">Tech stack:</strong> React · TypeScript · Vite · FastAPI · Supabase Auth · PostgreSQL</p>
+            </div>
+          </section>
+          <section id="implementation" aria-labelledby="implementation-heading" class="border-t border-light-outline-variant pt-gutter-xl flex flex-col gap-gutter-md">
+            <h2 id="implementation-heading" data-design-text-token="display-lg" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">Implementation</h2>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">The project began with understanding the actual work of the support team. Each implementation step addressed a failure point observed in the existing process.</p>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Operational discovery and message analysis</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">We spoke with staff to understand their daily workflow, how they located information, and which inquiries required managerial judgment. I analyzed more than <strong>5,000 historical guest messages</strong> to identify recurring patterns and separate routine automation candidates from requests requiring human involvement.</p>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">For inquiries that could be automated or partially automated, we organized knowledge into three distinct categories:</p>
+              <div class="case-card-grid">
+                <div class="case-card">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Shared answers</h4>
+                  <p class="font-body text-body-sm text-light-secondary">Common information or wording that applies across properties, maintained once instead of repeatedly.</p>
+                  <details class="case-example">
+                    <summary><span>View examples</span></summary>
+                    <div class="example-content">
+                      <ul class="case-list font-body text-body-sm text-light-on-surface flex flex-col gap-2">
+                        <li>What payment methods do you accept?</li>
+                        <li>How can I contact customer support?</li>
+                        <li>Can I modify my reservation?</li>
+                      </ul>
+                      <p class="font-body text-body-sm text-light-secondary">The same company-wide policy or instructions can be reused across properties.</p>
+                    </div>
+                  </details>
+                </div>
+                <div class="case-card">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Property-specific facts</h4>
+                  <p class="font-body text-body-sm text-light-secondary">Answers tied to one property or listing, such as parking, facilities or local recommendations.</p>
+                  <details class="case-example">
+                    <summary><span>View examples</span></summary>
+                    <div class="example-content">
+                      <ul class="case-list font-body text-body-sm text-light-on-surface flex flex-col gap-2">
+                        <li>Is there free parking at my accommodation?</li>
+                        <li>How many swimming pools are available?</li>
+                        <li>Are there any good breakfast places nearby?</li>
+                      </ul>
+                      <p class="font-body text-body-sm text-light-secondary">The answer depends on the specific property associated with the guest's reservation.</p>
+                    </div>
+                  </details>
+                </div>
+                <div class="case-card">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Request workflows</h4>
+                  <p class="font-body text-body-sm text-light-secondary">Requests that need follow-up questions, structured information collection or staff approval.</p>
+                  <details class="case-example">
+                    <summary><span>View examples</span></summary>
+                    <div class="example-content">
+                      <ul class="case-list font-body text-body-sm text-light-on-surface flex flex-col gap-2">
+                        <li>Can I arrange an airport pickup?</li>
+                        <li>Can I check in earlier?</li>
+                        <li>Can you arrange a room cleaning tomorrow?</li>
+                      </ul>
+                      <p class="font-body text-body-sm text-light-secondary">The agent collects the required information, such as flight details, arrival time, or preferred cleaning time, before forwarding the request to staff for confirmation when necessary.</p>
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">Human review remains a separate handling decision. A sensitive request or a question with insufficient evidence can be escalated regardless of its category.</p>
+          
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Internal Knowledge Management Dashboard</h3>
+              <h4 class="font-title text-title-md font-bold text-light-on-surface">Data modeling and consolidation</h4>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">We consolidated information scattered across spreadsheets, booking platforms, property listings, and operational documents into a <strong>centralized PostgreSQL database</strong>. We mapped external booking-channel identifiers to canonical property records, allowing the agent to identify the correct property regardless of where a guest made their reservation.</p>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">The database separates <strong>shared answers, property-specific facts, request workflows, response templates, and alternative question phrasings</strong> to support efficient retrieval and independent updates.</p>
+              <h4 class="font-title text-title-md font-bold text-light-on-surface">Dashboard development</h4>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">We built a <strong>React dashboard with a FastAPI backend</strong>, allowing non-technical staff to:</p>
+              <ul class="case-list flex flex-col gap-gutter-sm border-l-2 border-light-outline-variant pl-gutter-md">
+                <li class="font-body text-body-md text-light-on-surface text-pretty">Onboard new properties and configure their information.</li>
+                <li class="font-body text-body-md text-light-on-surface text-pretty">Update property-specific facts and shared knowledge.</li>
+                <li class="font-body text-body-md text-light-on-surface text-pretty">Add frequently asked questions and alternative guest phrasings.</li>
+                <li class="font-body text-body-md text-light-on-surface text-pretty">Configure service workflows and required information.</li>
+                <li class="font-body text-body-md text-light-on-surface text-pretty">Review and publish knowledge updates.</li>
+              </ul>
+              <h4 class="font-title text-title-md font-bold text-light-on-surface">Knowledge synchronization</h4>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">We separated editing from publishing. Staff changes are saved as <strong>drafts, validated, and published once the required embeddings are ready</strong>. This ensures the agent retrieves updated, approved information without requiring changes to its prompts or application code.</p>
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Agent Pipeline</h3>
+              <ol class="pipeline-timeline" aria-label="Agent pipeline stages">
+                <li class="pipeline-step">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Message ingestion and turn collection</h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">Incoming guest messages are received through <strong>Hostex webhooks</strong> and persisted for asynchronous processing. Because guests frequently send several consecutive messages rather than one complete request, the system collects related messages into a conversational turn.</p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">It also retrieves the associated property, reservation status, and relevant conversation history to establish the context needed for further processing.</p>
+                </li>
+                <li class="pipeline-step">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Intent decomposition and classification</h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">Instead of processing an entire guest message as a single prompt, the system decomposes it into <strong>independently actionable items</strong>, distinguishing new questions, responses to ongoing workflows, and social messages.</p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">This allows different parts of the same message to follow different handling paths.</p>
+                  <details class="case-example">
+                    <summary><span>View example: one message, three handling paths</span></summary>
+                    <div class="example-content">
+                      <div class="example-quote">
+                        <span class="font-label text-label-sm text-light-secondary">Guest</span>
+                        <p class="font-body text-body-md text-light-on-surface text-pretty">Is there parking nearby? Can I check out late? Also, the air conditioner isn't working.</p>
+                      </div>
+                      <p class="font-body text-body-md text-light-on-surface text-pretty">The system identifies three separate intents:</p>
+                      <ul class="case-list flex flex-col gap-gutter-sm border-l-2 border-light-outline-variant pl-gutter-md">
+                        <li class="font-body text-body-md text-light-on-surface"><strong>Parking information:</strong> property-specific retrieval.</li>
+                        <li class="font-body text-body-md text-light-on-surface"><strong>Late checkout:</strong> structured request workflow.</li>
+                        <li class="font-body text-body-md text-light-on-surface"><strong>Air conditioner malfunction:</strong> human review.</li>
+                      </ul>
+                    </div>
+                  </details>
+                </li>
+                <li class="pipeline-step">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Semantic retrieval and intent validation</h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">We implemented embedding-based retrieval using <strong>OpenAI embeddings and pgvector</strong>. Guest questions are converted into vectors and compared against stored question variants using cosine similarity.</p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">Rather than automatically accepting the closest vector match, the system uses a separate <strong>semantic validation</strong> step to determine whether the retrieved candidate represents the guest's actual intent. The selected intent is then resolved to the appropriate database record, scoped to the relevant property when necessary.</p>
+                </li>
+                <li class="pipeline-step">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Policy enforcement and workflow management</h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">The agent determines which actions are permitted based on retrieved knowledge, booking context, and configured operational rules.</p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">For requests requiring multiple pieces of information, the system maintains <strong>persistent workflow state</strong> across conversation turns, extracts provided fields, identifies missing information, and generates targeted follow-up questions.</p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">Once the required information is collected, the request proceeds to the configured handling step, including staff approval when necessary.</p>
+                </li>
+                <li class="pipeline-step">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Response composition and validation</h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">The system combines retrieved information and workflow outputs into a coherent, natural response.</p>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">Before sending, a validation stage checks:</p>
+                  <ul class="case-list flex flex-col gap-gutter-sm border-l-2 border-light-outline-variant pl-gutter-md">
+                    <li class="font-body text-body-md text-light-on-surface text-pretty">Whether all relevant guest questions are addressed.</li>
+                    <li class="font-body text-body-md text-light-on-surface text-pretty">Whether factual claims are grounded in retrieved knowledge.</li>
+                    <li class="font-body text-body-md text-light-on-surface text-pretty">Whether required follow-up questions are included.</li>
+                    <li class="font-body text-body-md text-light-on-surface text-pretty">Whether the response respects operational policies.</li>
+                  </ul>
+                </li>
+                <li class="pipeline-step">
+                  <h4 class="font-title text-title-md font-bold text-light-on-surface">Response dispatch and human escalation</h4>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">Eligible responses are sent automatically through Hostex. Cases involving insufficient information, ambiguity, sensitive requests, or operational decisions requiring human authority are routed to <strong>staff review</strong> with suggested replies and relevant context.</p>
+                </li>
+              </ol>
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Testing on real conversations</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">Before deployment, I tested the pipeline against <strong>100+ real guest conversations</strong> and iteratively refined prompts and routing. I checked whether questions were split correctly, information was retrieved for the correct property, responses stayed grounded, follow-up questions collected the right fields, and cases needing human judgment were sent for review.</p>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">I also experimented with different language models across individual pipeline stages to identify the most suitable model for each task, balancing accuracy, reasoning capability, and inference cost.</p>
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Handoff and ongoing maintenance</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">The system was designed to remain useful after the internship. We trained staff to use the dashboard so they can onboard additional properties, update facts and add newly identified question-and-answer patterns without modifying the agent’s prompts or code.</p>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">When a previously unseen inquiry is repeatedly sent to review, staff can decide whether it is suitable for automation, add the approved knowledge, and publish it. This turns day-to-day exceptions into a maintainable process for expanding coverage.</p>
+            </div>
+          </section>
+          <section id="evaluation" aria-labelledby="evaluation-heading" class="border-t border-light-outline-variant pt-gutter-xl flex flex-col gap-gutter-md">
+            <h2 id="evaluation-heading" data-design-text-token="display-lg" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">Results</h2>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">The system changed the support team’s work from manually finding and composing every reply to supervising automation and handling exceptions. The result was a maintainable operating workflow rather than a standalone chatbot.</p>
+            <div class="results-comparison">
+              <div class="result-metric"><span class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">80%</span><span class="font-body text-body-sm text-light-secondary">Eligible guest inquiries automated</span></div>
+              <div class="result-metric"><span class="font-body text-stat-xl-mobile md:text-stat-xl text-light-on-surface tabular-nums">3 → 1</span><span class="font-body text-body-sm text-light-secondary">Staff needed for routine guest-message coverage, shifting to supervision and exceptions</span></div>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">Before automation, three staff members were needed to respond to guest messages. Afterward, one staff member could oversee the system and step in for cases that required human attention. Staff could maintain the underlying knowledge as the property portfolio grew.</p>
+           
+          </section>
+          <section id="decisions" aria-labelledby="decisions-heading" class="border-t border-light-outline-variant pt-gutter-xl flex flex-col gap-gutter-md">
+            <h2 id="decisions-heading" data-design-text-token="display-lg" class="case-section-title font-title text-display-lg-mobile md:text-display-lg font-bold text-light-on-surface">Engineering Decisions</h2>
+            <p class="font-body text-body-md text-light-on-surface text-pretty">Reliability and maintainability required decisions beyond the language model. We deliberately separated language understanding from operational authority and built explicit handling for asynchronous conversations, failures and human control.</p>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Match model capability to the task</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">Rather than use the strongest model for every stage, we assigned smaller-model calls to bounded tasks and reserved a stronger configurable model for decisions with greater consequences. Structured JSON outputs let the backend validate model responses against explicit contracts.</p>
+              <div class="border-t border-b border-light-outline-variant overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <caption class="sr-only">Task-specific model allocation</caption>
+                  <thead>
+                    <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                      <th scope="col" class="py-2.5 px-3 font-label text-label-sm text-light-on-surface">Model role</th>
+                      <th scope="col" class="py-2.5 px-3 font-label text-label-sm text-light-on-surface">Responsibilities</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    <tr>
+                      <td class="py-3 px-3 align-top font-label font-semibold text-label-md text-light-on-surface">Smaller model · GPT-4o mini</td>
+                      <td class="py-3 px-3 align-top font-body text-body-sm text-light-on-surface-variant">Extract workflow fields and placeholders; handle social messages, follow-up wording and response refinement.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-3 align-top font-label font-semibold text-label-md text-light-on-surface">Stronger model · GPT-5.6 luna</td>
+                      <td class="py-3 px-3 align-top font-body text-body-sm text-light-on-surface-variant">Split complex turns, validate semantic matches, choose supported property facts and check final responses.</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-3 align-top font-label font-semibold text-label-md text-light-on-surface">Embedding model · text-embedding-3-small</td>
+                      <td class="py-3 px-3 align-top font-body text-body-sm text-light-on-surface-variant">Represent guest questions and approved question variants for cosine-distance retrieval in PostgreSQL.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Conversation timing, retries and duplicate responses</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">Guests may send several messages in quick succession. We collected related messages into turns and tracked their state so a newer turn can supersede obsolete work. Processing is decoupled from the webhook request: queued events, message identifiers, worker leases and persisted retry state help the system recover without treating every repeated event as a fresh reply.</p>
+              <ul class="case-list flex flex-col gap-gutter-sm border-l-2 border-light-outline-variant pl-gutter-md">
+                <li class="font-body text-body-md text-light-on-surface text-pretty"><strong>Timing and timeouts:</strong> collect a complete-enough turn, track processing state, and route stale processing to staff rather than replaying a possibly sent message.</li>
+                <li class="font-body text-body-md text-light-on-surface text-pretty"><strong>Retries:</strong> recover transient context-enrichment failures through persisted backoff and review when recovery is exhausted.</li>
+                <li class="font-body text-body-md text-light-on-surface text-pretty"><strong>Duplicate-send safeguards:</strong> deduplicate incoming messages and avoid blind retries for uncertain dispatch outcomes; this reduces duplicate risk rather than guaranteeing exactly-once delivery.</li>
+              </ul>
+              <details class="case-example">
+                <summary><span>View example: two messages arrive while the agent is working</span></summary>
+                <div class="example-content">
+                  <div class="example-quote"><span class="font-label text-label-sm text-light-secondary">Guest message 1</span>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">“Is parking available?”</p>
+                  </div>
+                  <div class="example-quote"><span class="font-label text-label-sm text-light-secondary">Guest message 2, shortly after</span>
+                    <p class="font-body text-body-md text-light-on-surface text-pretty">“And can I check out late?”</p>
+                  </div>
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">The collection and turn-state logic treats the messages as related context or supersedes outdated work as appropriate. If processing becomes stale and the delivery outcome is uncertain, the safer path is staff review rather than sending a second, potentially conflicting reply.</p>
+                </div>
+              </details>
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Human takeover</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">Staff must be able to take control of a conversation when the guest needs personal attention. The system supports staff-review drafts, notifications and manual-mode controls; staff retain authority over replies and operational approvals.</p>
+             
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Booking-aware information access</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">We implemented <strong>booking-aware rules</strong> that determine what information the agent may disclose based on the guest's reservation status. Before a booking is confirmed, the system restricts sensitive information such as property access codes, passwords, direct contact numbers, and external booking or communication links. These safeguards protect property security and support compliance with Airbnb's restrictions on pre-booking communication and off-platform transactions.</p>
+            </div>
+            <div class="case-subsection">
+              <h3 class="font-title text-[19px] leading-7 font-bold text-light-on-surface">Safe knowledge publication</h3>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">A staff edit can change what the agent tells a guest. We used drafts, version checks, embedding readiness checks and role-based access to make publication an explicit action. This adds a preparation step but reduces the risk of stale or incomplete knowledge becoming a live answer.</p>
+          
+            </div>
+          
+          </section>
+        </article>
+      </div>
+
+    </main>
+
+    <!-- Footer: Back to Selected Work & Next Project Navigation -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant px-gutter-lg md:px-gutter-xl py-gutter-xl">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+        <a href="../index.html#projects" class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-light-on-surface hover:text-light-secondary transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back to selected work</span>
+        </a>
+
+        <a href="#top" class="inline-flex items-center gap-gutter-sm px-5 py-2.5 bg-light-surface-container-lowest border border-light-primary-container rounded-sm font-label text-label-lg text-light-on-surface hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors">
+          <span data-design-text-token="label-lg">Back to top</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+
+
+</body></html>
